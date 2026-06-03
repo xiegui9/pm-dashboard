@@ -1,0 +1,2630 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>疆东绘梦 - 综合管理后台</title>
+<style>
+:root {
+  --bg-primary: #0f1117;
+  --bg-secondary: #1a1d27;
+  --bg-card: #212431;
+  --bg-card-hover: #282b3a;
+  --border: #2e3347;
+  --text-primary: #e8eaf0;
+  --text-secondary: #8b8fa3;
+  --text-muted: #5c6078;
+  --accent-blue: #4f8ff7;
+  --accent-green: #34d399;
+  --accent-yellow: #fbbf24;
+  --accent-red: #f87171;
+  --accent-orange: #fb923c;
+  --accent-purple: #a78bfa;
+  --accent-cyan: #22d3ee;
+  --radius: 12px;
+  --sidebar-w: 260px;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  line-height: 1.6;
+  min-height: 100vh;
+  display: flex;
+}
+
+/* ===== SIDEBAR ===== */
+.sidebar {
+  position: fixed; left: 0; top: 0; bottom: 0;
+  width: var(--sidebar-w);
+  background: var(--bg-secondary);
+  border-right: 1px solid var(--border);
+  display: flex; flex-direction: column;
+  z-index: 200;
+  overflow-y: auto;
+}
+.sidebar-logo {
+  padding: 20px 20px 12px;
+  display: flex; align-items: center; gap: 12px;
+  border-bottom: 1px solid var(--border);
+}
+.sidebar-logo .logo-icon {
+  width: 34px; height: 34px;
+  background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 900; font-size: 16px; color: #fff;
+}
+.sidebar-logo h2 { font-size: 15px; font-weight: 700; }
+.sidebar-logo .subtitle { font-size: 10px; color: var(--text-muted); font-weight: 400; }
+
+.sidebar-section { padding: 16px 12px 4px; }
+.sidebar-section-title {
+  font-size: 10px; text-transform: uppercase; letter-spacing: 1.5px;
+  color: var(--text-muted); padding: 0 8px; margin-bottom: 4px;
+}
+
+.sidebar-nav { display: flex; flex-direction: column; gap: 2px; padding: 0 8px; }
+.sidebar-nav a {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 12px;
+  border-radius: 8px;
+  color: var(--text-secondary);
+  text-decoration: none;
+  font-size: 13px;
+  transition: all 0.15s;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sidebar-nav a:hover { background: var(--bg-card); color: var(--text-primary); }
+.sidebar-nav a.active { background: rgba(79,143,247,0.12); color: var(--accent-blue); }
+.sidebar-nav a .nav-icon { font-size: 16px; width: 22px; text-align: center; flex-shrink: 0; }
+.sidebar-nav a .nav-label { overflow: hidden; text-overflow: ellipsis; }
+
+.sidebar-badge {
+  margin-left: auto; font-size: 10px;
+  background: var(--bg-card);
+  padding: 1px 6px; border-radius: 8px;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+/* ===== COLLAPSIBLE SUBMENU ===== */
+.sidebar-group-toggle {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 12px; margin: 0 8px;
+  border-radius: 8px;
+  color: var(--text-secondary);
+  font-size: 13px;
+  cursor: pointer;
+  user-select: none;
+  transition: all 0.15s;
+}
+.sidebar-group-toggle:hover { background: var(--bg-card); color: var(--text-primary); }
+.sidebar-group-toggle .nav-icon { font-size: 16px; width: 22px; text-align: center; flex-shrink: 0; }
+.sidebar-group-toggle .nav-label { overflow: hidden; text-overflow: ellipsis; flex: 1; }
+.sidebar-group-toggle .toggle-arrow {
+  font-size: 10px; transition: transform 0.2s;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+.sidebar-group-toggle.open .toggle-arrow { transform: rotate(90deg); }
+.sidebar-submenu {
+  display: none;
+  flex-direction: column;
+  gap: 2px;
+  padding: 0 8px 0 28px;
+}
+.sidebar-submenu.open { display: flex; }
+.sidebar-submenu a {
+  display: flex; align-items: center; gap: 8px;
+  padding: 6px 12px;
+  border-radius: 6px;
+  color: var(--text-muted);
+  text-decoration: none;
+  font-size: 12px;
+  transition: all 0.15s;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sidebar-submenu a:hover { background: var(--bg-card); color: var(--text-primary); }
+.sidebar-submenu .sub-icon { font-size: 6px; flex-shrink: 0; }
+
+/* ===== MAIN AREA ===== */
+.main-area {
+  margin-left: var(--sidebar-w);
+  flex: 1;
+  min-height: 100vh;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--bg-primary); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+/* Layout */
+.header {
+  background: var(--bg-secondary);
+  border-bottom: 1px solid var(--border);
+  padding: 14px 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky; top: 0; z-index: 100;
+}
+.header h1 { font-size: 17px; font-weight: 600; }
+.header-right { display: flex; align-items: center; gap: 12px; }
+.refresh-btn {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  color: var(--text-primary);
+  padding: 7px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 12px;
+  display: flex; align-items: center; gap: 6px;
+  transition: all 0.2s;
+}
+.refresh-btn:hover { background: var(--bg-card-hover); border-color: var(--accent-blue); }
+.refresh-btn.loading { opacity: 0.6; pointer-events: none; }
+.refresh-btn .spinner { display: none; animation: spin 1s linear infinite; }
+.refresh-btn.loading .spinner { display: inline-block; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.last-update { color: var(--text-muted); font-size: 11px; }
+
+.container { max-width: 1440px; margin: 0 auto; padding: 24px 32px; }
+
+/* Section */
+.section { margin-bottom: 28px; }
+.section-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 16px;
+}
+.section-title {
+  font-size: 16px; font-weight: 600;
+  display: flex; align-items: center; gap: 8px;
+}
+.section-title .icon { font-size: 18px; }
+.section-badge {
+  background: var(--accent-blue);
+  color: #fff;
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-weight: 600;
+}
+
+/* Annual Goals */
+.goals-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+}
+.goal-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  transition: all 0.2s;
+  cursor: default;
+}
+.goal-card:hover { border-color: var(--accent-blue); }
+.goal-label { font-size: 12px; color: var(--text-secondary); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 1px; }
+.goal-value {
+  font-size: 28px; font-weight: 700;
+  background: linear-gradient(135deg, var(--accent-blue), var(--accent-cyan));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.goal-value[contenteditable]:focus {
+  outline: none;
+  border-bottom: 2px solid var(--accent-blue);
+  -webkit-text-fill-color: var(--text-primary);
+}
+/* Revenue progress card */
+.revenue-goal-card {
+  background: var(--bg-card);
+  border: 1px solid var(--accent-blue);
+  border-radius: var(--radius);
+  padding: 20px;
+  transition: all 0.2s;
+  grid-column: span 1;
+}
+.revenue-goal-card .goal-label { font-size: 12px; color: var(--text-secondary); margin-bottom: 10px; text-transform: uppercase; letter-spacing: 1px; }
+.revenue-progress-numbers {
+  display: flex; align-items: baseline; gap: 6px; margin-bottom: 10px;
+}
+.revenue-actual {
+  font-size: 32px; font-weight: 700;
+  background: linear-gradient(135deg, var(--accent-green), var(--accent-cyan));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+}
+.revenue-sep { font-size: 20px; color: var(--text-muted); }
+.revenue-target {
+  font-size: 20px; font-weight: 600; color: var(--text-secondary);
+}
+.revenue-pct {
+  margin-left: auto; font-size: 13px; font-weight: 600; color: var(--accent-green);
+}
+.revenue-bar-bg {
+  width: 100%; height: 10px; background: var(--bg-primary); border-radius: 5px; overflow: hidden; margin-bottom: 8px;
+}
+.revenue-bar-fill {
+  height: 100%; border-radius: 5px;
+  background: linear-gradient(90deg, var(--accent-green), var(--accent-cyan));
+  transition: width 1s ease;
+  min-width: 2px;
+}
+.revenue-source {
+  font-size: 11px; color: var(--text-muted);
+  display: flex; align-items: center; gap: 4px;
+}
+.revenue-source a { color: var(--accent-blue); text-decoration: none; }
+.revenue-source a:hover { text-decoration: underline; }
+.goal-value[contenteditable] { cursor: text; }
+.save-goals-btn {
+  background: var(--accent-blue);
+  color: #fff;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 13px;
+  transition: all 0.2s;
+}
+.save-goals-btn:hover { opacity: 0.85; }
+
+/* Stats Row */
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+  margin-bottom: 28px;
+}
+.stat-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  display: flex; flex-direction: column; gap: 4px;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-decoration: none;
+  color: inherit;
+}
+.stat-card:hover { border-color: var(--accent-blue); transform: translateY(-1px); }
+.stat-label { font-size: 12px; color: var(--text-secondary); }
+.stat-value { font-size: 32px; font-weight: 700; }
+.stat-value.green { color: var(--accent-green); }
+.stat-value.yellow { color: var(--accent-yellow); }
+.stat-value.red { color: var(--accent-red); }
+.stat-value.blue { color: var(--accent-blue); }
+.stat-value.orange { color: var(--accent-orange); }
+
+/* Project Cards */
+.projects-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+  gap: 16px;
+}
+.project-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  transition: all 0.2s;
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+}
+.project-card:hover { border-color: var(--accent-blue); transform: translateY(-2px); box-shadow: 0 4px 24px rgba(0,0,0,0.3); }
+.project-card .risk-stripe {
+  position: absolute; top: 0; left: 0; right: 0; height: 3px;
+}
+.risk-stripe.level-1 { background: var(--accent-red); }
+.risk-stripe.level-2 { background: var(--accent-orange); }
+.risk-stripe.level-3 { background: var(--accent-yellow); }
+.risk-stripe.no-risk { background: var(--accent-green); }
+.project-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
+.project-name { font-size: 15px; font-weight: 600; max-width: 70%; }
+.project-link { color: var(--accent-blue); text-decoration: none; font-size: 12px; white-space: nowrap; }
+.project-link:hover { text-decoration: underline; }
+.project-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.tag {
+  font-size: 11px; padding: 3px 8px; border-radius: 6px; font-weight: 600;
+  display: inline-flex; align-items: center; gap: 4px;
+}
+.tag.p0 { background: rgba(248,113,113,0.15); color: var(--accent-red); }
+.tag.p1 { background: rgba(251,146,60,0.15); color: var(--accent-orange); }
+.tag.p2 { background: rgba(251,191,36,0.15); color: var(--accent-yellow); }
+.tag.p3 { background: rgba(139,143,163,0.15); color: var(--text-secondary); }
+.tag.risk-1 { background: rgba(248,113,113,0.15); color: var(--accent-red); }
+.tag.risk-2 { background: rgba(251,146,60,0.15); color: var(--accent-orange); }
+.tag.risk-3 { background: rgba(251,191,36,0.15); color: var(--accent-yellow); }
+.tag.no-risk { background: rgba(52,211,153,0.15); color: var(--accent-green); }
+.tag.type { background: rgba(79,143,247,0.15); color: var(--accent-blue); }
+.progress-bar-bg {
+  width: 100%; height: 8px; background: var(--bg-primary); border-radius: 4px;
+  overflow: hidden; margin-bottom: 12px;
+}
+.progress-bar-fill { height: 100%; border-radius: 4px; transition: width 0.6s ease; }
+.progress-bar-fill.low { background: var(--accent-red); }
+.progress-bar-fill.mid { background: var(--accent-yellow); }
+.progress-bar-fill.high { background: var(--accent-green); }
+.project-info { font-size: 12px; color: var(--text-secondary); display: flex; flex-wrap: wrap; gap: 16px; }
+.project-info span { display: flex; align-items: center; gap: 4px; }
+
+/* Task Board */
+.task-board {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+.task-column {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  min-height: 200px;
+}
+.task-column-header {
+  font-size: 13px; font-weight: 600; margin-bottom: 12px;
+  display: flex; align-items: center; gap: 8px;
+}
+.task-column-header .count {
+  background: var(--bg-card);
+  padding: 1px 8px;
+  border-radius: 10px;
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+.task-item {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px;
+  margin-bottom: 8px;
+  transition: all 0.2s;
+  cursor: pointer;
+}
+.task-item:hover { border-color: var(--accent-blue); }
+.task-item-name { font-size: 13px; font-weight: 500; margin-bottom: 6px; }
+.task-item-meta { font-size: 11px; color: var(--text-secondary); display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* Risk Panel */
+.risk-list { display: flex; flex-direction: column; gap: 12px; }
+.risk-item {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  border-left: 4px solid;
+}
+.risk-item.level-1 { border-left-color: var(--accent-red); }
+.risk-item.level-2 { border-left-color: var(--accent-orange); }
+.risk-item.level-3 { border-left-color: var(--accent-yellow); }
+.risk-item-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+.risk-item-title { font-weight: 600; font-size: 14px; }
+.risk-item-desc { font-size: 12px; color: var(--text-secondary); }
+
+/* Table */
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--bg-card);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.data-table thead { background: var(--bg-secondary); }
+.data-table th {
+  text-align: left; padding: 12px 16px; font-size: 12px;
+  color: var(--text-secondary); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;
+  border-bottom: 1px solid var(--border);
+}
+.data-table td {
+  padding: 12px 16px; font-size: 13px;
+  border-bottom: 1px solid var(--border);
+}
+.data-table tbody tr:hover { background: var(--bg-card-hover); cursor: pointer; }
+.data-table tbody tr:last-child td { border-bottom: none; }
+.data-table a { color: var(--accent-blue); text-decoration: none; font-size: 12px; }
+.data-table a:hover { text-decoration: underline; }
+
+/* Status badge */
+.status {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 12px; padding: 3px 10px; border-radius: 6px; font-weight: 600;
+}
+.status.green { background: rgba(52,211,153,0.15); color: var(--accent-green); }
+.status.yellow { background: rgba(251,191,36,0.15); color: var(--accent-yellow); }
+.status.red { background: rgba(248,113,113,0.15); color: var(--accent-red); }
+.status.blue { background: rgba(79,143,247,0.15); color: var(--accent-blue); }
+.status.gray { background: rgba(139,143,163,0.15); color: var(--text-secondary); }
+.status::before {
+  content: ''; width: 6px; height: 6px; border-radius: 50%;
+  background: currentColor;
+}
+
+/* Empty state */
+.empty-state {
+  text-align: center; padding: 40px; color: var(--text-muted);
+}
+.empty-state .icon { font-size: 36px; margin-bottom: 8px; }
+.empty-state p { font-size: 14px; }
+
+/* Two column layout */
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+
+/* Loading overlay */
+.loading-overlay {
+  position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(15,17,23,0.85);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 9999;
+  flex-direction: column; gap: 16px;
+}
+.loading-spinner {
+  width: 40px; height: 40px;
+  border: 3px solid var(--border);
+  border-top-color: var(--accent-blue);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+.loading-text { color: var(--text-secondary); font-size: 14px; }
+
+/* Toast */
+.toast {
+  position: fixed; bottom: 24px; right: 24px;
+  background: var(--bg-card);
+  border: 1px solid var(--accent-green);
+  color: var(--accent-green);
+  padding: 12px 20px;
+  border-radius: 8px;
+  font-size: 13px;
+  z-index: 10000;
+  animation: fadeInUp 0.3s ease;
+  display: none;
+}
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ===== ROLE BADGE & ACCESS CONTROL ===== */
+.role-badge {
+  display: flex; align-items: center; gap: 7px;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 12px; font-weight: 600;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: all 0.2s;
+  user-select: none;
+}
+.role-badge.role-viewer {
+  background: rgba(91,97,120,0.18);
+  color: var(--text-secondary);
+  border-color: var(--border);
+}
+.role-badge.role-editor {
+  background: rgba(52,211,153,0.12);
+  color: var(--accent-green);
+  border-color: rgba(52,211,153,0.3);
+}
+.role-badge.role-admin {
+  background: rgba(251,191,36,0.12);
+  color: var(--accent-yellow);
+  border-color: rgba(251,191,36,0.3);
+}
+.role-dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  flex-shrink: 0;
+}
+.role-viewer .role-dot { background: var(--text-secondary); }
+.role-editor .role-dot { background: var(--accent-green); }
+.role-admin .role-dot { background: var(--accent-yellow); animation: pulse-dot 2s infinite; }
+@keyframes pulse-dot {
+  0%,100% { opacity:1; } 50% { opacity:0.4; }
+}
+
+/* Feishu login overlay */
+.login-overlay {
+  position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+  background: var(--bg-primary);
+  z-index: 10000;
+  display: flex; align-items: center; justify-content: center;
+  flex-direction: column; gap: 24px;
+}
+.login-overlay.hidden { display: none; }
+.login-box {
+  text-align: center;
+  animation: fadeInUp 0.4s ease;
+}
+.login-box h2 { font-size: 22px; margin-bottom: 8px; }
+.login-box p { color: var(--text-muted); font-size: 14px; margin-bottom: 24px; }
+.feishu-login-btn {
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: 14px 36px;
+  background: #3370ff;
+  color: #fff;
+  border: none; border-radius: 10px;
+  font-size: 16px; font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  box-shadow: 0 4px 16px rgba(51,112,255,0.3);
+}
+.feishu-login-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 24px rgba(51,112,255,0.4); }
+.feishu-login-btn svg { width: 22px; height: 22px; }
+.login-blocked {
+  text-align: center; padding: 40px;
+}
+.login-blocked h2 { font-size: 20px; margin-bottom: 12px; color: var(--accent-red); }
+.login-blocked p { color: var(--text-muted); font-size: 14px; }
+.login-blocked .block-icon { font-size: 48px; margin-bottom: 16px; }
+
+/* Member manage modal */
+.member-modal-overlay {
+  position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.75);
+  z-index: 9000;
+  display: none;
+  align-items: center; justify-content: center;
+}
+.member-modal-overlay.active { display: flex; }
+.member-modal {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 28px;
+  width: 560px;
+  max-height: 80vh;
+  overflow-y: auto;
+  box-shadow: 0 24px 80px rgba(0,0,0,0.6);
+  animation: slideUp 0.2s ease;
+}
+@keyframes slideUp {
+  from { opacity:0; transform: translateY(20px); }
+  to { opacity:1; transform: translateY(0); }
+}
+.member-modal h3 {
+  font-size: 17px; font-weight: 700; margin-bottom: 4px;
+}
+.member-modal .modal-sub { font-size: 12px; color: var(--text-muted); margin-bottom: 20px; }
+.member-search-row {
+  display: flex; gap: 10px; margin-bottom: 16px;
+}
+.member-search-row select, .member-search-row input {
+  flex: 1; background: var(--bg-primary); border: 1px solid var(--border);
+  color: var(--text-primary); padding: 9px 12px; border-radius: 8px;
+  font-size: 13px; outline: none;
+}
+.member-search-row select:focus, .member-search-row input:focus { border-color: var(--accent-blue); }
+.member-add-btn {
+  padding: 9px 16px; border-radius: 8px; font-size: 13px; font-weight: 600;
+  cursor: pointer; border: none; background: var(--accent-blue); color: #fff;
+  white-space: nowrap; transition: all 0.2s;
+}
+.member-add-btn:hover { opacity: 0.85; }
+.member-add-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.member-table {
+  width: 100%; border-collapse: collapse; margin-bottom: 16px;
+}
+.member-table th {
+  text-align: left; font-size: 11px; color: var(--text-muted); font-weight: 600;
+  padding: 8px 10px; border-bottom: 1px solid var(--border);
+  text-transform: uppercase; letter-spacing: 0.5px;
+}
+.member-table td {
+  padding: 10px; font-size: 13px; border-bottom: 1px solid rgba(46,51,71,0.5);
+}
+.member-table .member-avatar {
+  width: 28px; height: 28px; border-radius: 50%; vertical-align: middle;
+  margin-right: 8px; background: var(--bg-card);
+}
+.member-table .member-name { font-weight: 500; }
+.member-table .role-select {
+  background: var(--bg-primary); border: 1px solid var(--border);
+  color: var(--text-primary); padding: 5px 8px; border-radius: 6px;
+  font-size: 12px; outline: none;
+}
+.member-table .remove-member-btn {
+  background: none; border: none; color: var(--accent-red); cursor: pointer;
+  font-size: 14px; padding: 4px 8px; border-radius: 4px; transition: all 0.15s;
+}
+.member-table .remove-member-btn:hover { background: rgba(248,113,113,0.1); }
+.member-table .remove-member-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+.member-modal-actions { display: flex; gap: 10px; justify-content: flex-end; }
+.member-modal-actions button {
+  padding: 10px 24px; border-radius: 8px; font-size: 13px; font-weight: 600;
+  cursor: pointer; border: none; transition: all 0.2s;
+}
+.btn-save-access { background: var(--accent-blue); color: #fff; }
+.btn-save-access:hover { opacity: 0.85; }
+.btn-cancel-access { background: var(--bg-card); color: var(--text-secondary); border: 1px solid var(--border) !important; }
+.btn-cancel-access:hover { background: var(--bg-card-hover); color: var(--text-primary); }
+
+/* User dropdown menu */
+.user-menu {
+  position: relative;
+}
+.user-dropdown {
+  position: absolute; top: calc(100% + 6px); right: 0;
+  background: var(--bg-secondary); border: 1px solid var(--border);
+  border-radius: 10px; padding: 6px;
+  min-width: 180px;
+  box-shadow: 0 12px 40px rgba(0,0,0,0.4);
+  display: none; z-index: 8000;
+}
+.user-dropdown.active { display: block; }
+.user-dropdown-item {
+  display: flex; align-items: center; gap: 8px;
+  padding: 9px 14px; border-radius: 6px;
+  font-size: 13px; color: var(--text-secondary);
+  cursor: pointer; transition: all 0.15s; border: none; background: none; width: 100%; text-align: left;
+}
+.user-dropdown-item:hover { background: var(--bg-card); color: var(--text-primary); }
+.user-dropdown-item.danger { color: var(--accent-red); }
+.user-dropdown-item.danger:hover { background: rgba(248,113,113,0.08); }
+
+.manage-access-btn {
+  display: none; align-items: center; gap: 5px;
+  padding: 6px 14px; border-radius: 20px;
+  font-size: 12px; font-weight: 600;
+  cursor: pointer; border: 1px solid var(--border);
+  background: var(--bg-card); color: var(--text-secondary);
+  transition: all 0.2s;
+}
+.manage-access-btn:hover { border-color: var(--accent-blue); color: var(--accent-blue); }
+.manage-access-btn.visible { display: flex; }
+
+/* Responsive */
+@media (max-width: 1200px) {
+  .task-board { grid-template-columns: repeat(2, 1fr); }
+  .two-col { grid-template-columns: 1fr; }
+}
+@media (max-width: 900px) {
+  :root { --sidebar-w: 0px; }
+  .sidebar { display: none; }
+  .projects-grid { grid-template-columns: 1fr; }
+  .header { padding: 12px 16px; }
+  .container { padding: 16px; }
+}
+
+/* Modal */
+.modal-overlay {
+  position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(15,17,23,0.92);
+  z-index: 5000;
+  display: none;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 40px 20px;
+  overflow-y: auto;
+}
+.modal-overlay.active { display: flex; }
+.modal-content {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  width: 100%;
+  max-width: 1400px;
+  min-height: 500px;
+  display: flex; flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 16px 64px rgba(0,0,0,0.5);
+}
+.modal-header {
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  background: var(--bg-card);
+}
+.modal-title {
+  font-size: 17px; font-weight: 600;
+  display: flex; align-items: center; gap: 8px;
+}
+.modal-close {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  color: var(--text-primary);
+  width: 36px; height: 36px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 16px;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.2s;
+}
+.modal-close:hover { background: var(--accent-red); border-color: var(--accent-red); color: #fff; }
+.modal-body {
+  padding: 0;
+  flex: 1;
+  overflow: auto;
+}
+.project-search {
+  background: var(--bg-primary);
+  border: 1px solid var(--border);
+  color: var(--text-primary);
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  width: 220px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.project-search:focus { border-color: var(--accent-blue); }
+.project-detail-table {
+  font-size: 13px;
+}
+.project-detail-table td, .project-detail-table th {
+  white-space: nowrap;
+  padding: 10px 14px;
+}
+.project-detail-table tbody tr:hover { background: var(--bg-card-hover); }
+.project-detail-table .progress-cell {
+  display: flex; align-items: center; gap: 8px;
+}
+.project-detail-table .mini-bar {
+  width: 60px; height: 6px; background: var(--bg-primary); border-radius: 3px; overflow: hidden; flex-shrink: 0;
+}
+.project-detail-table .mini-bar-fill { height: 100%; border-radius: 3px; }
+.project-detail-table .note-cell {
+  max-width: 200px; white-space: normal; font-size: 12px; color: var(--text-secondary);
+}
+.doc-btn {
+  background: var(--accent-blue);
+  color: #fff;
+  border: none;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 11px;
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.doc-btn:hover { opacity: 0.85; }
+.doc-field-placeholder { opacity: 0.5; transition: opacity 0.3s; }
+.doc-field-placeholder.loaded { opacity: 1; }
+
+/* Add Project Form */
+.add-project-form {
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-card);
+}
+.add-project-form-inner {
+  max-width: 700px;
+}
+.add-project-title {
+  font-size: 14px; font-weight: 600; margin-bottom: 12px; color: var(--accent-green);
+}
+.add-project-fields {
+  display: flex; gap: 16px; margin-bottom: 12px;
+}
+.add-project-field {
+  flex: 1; display: flex; flex-direction: column; gap: 4px;
+}
+.add-project-field label {
+  font-size: 12px; color: var(--text-secondary);
+}
+.add-project-actions {
+  display: flex; gap: 8px;
+}
+</style>
+</head>
+<body>
+
+<!-- ===== SIDEBAR ===== -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon">J</div>
+    <div>
+      <h2>疆东绘梦</h2>
+      <div class="subtitle">综合管理后台</div>
+    </div>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">数据总览</div>
+  </div>
+  <nav class="sidebar-nav">
+    <a href="#" class="active" onclick="scrollToSection('goalsSection'); return false;">
+      <span class="nav-icon">&#x1F3AF;</span>
+      <span class="nav-label">年度目标</span>
+    </a>
+    <a href="#" onclick="scrollToSection('statsSection'); return false;">
+      <span class="nav-icon">&#x1F4CA;</span>
+      <span class="nav-label">数据概览</span>
+    </a>
+    <a href="#" onclick="scrollToSection('projectsSection'); return false;">
+      <span class="nav-icon">&#x1F4D0;</span>
+      <span class="nav-label">项目进度</span>
+      <span class="sidebar-badge" id="sidebarProjectCount">0</span>
+    </a>
+    <a href="#" onclick="scrollToSection('tasksSection'); return false;">
+      <span class="nav-icon">&#x1F4CB;</span>
+      <span class="nav-label">任务看板</span>
+    </a>
+    <a href="#" onclick="scrollToSection('riskSection'); return false;">
+      <span class="nav-icon">&#x26A0;</span>
+      <span class="nav-label">风险预警</span>
+      <span class="sidebar-badge" id="sidebarRiskCount" style="color:var(--accent-red)">0</span>
+    </a>
+  </nav>
+
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">业务文档</div>
+  </div>
+  <nav class="sidebar-nav" id="sidebarNav"></nav>
+
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">具体业务</div>
+  </div>
+  <div class="sidebar-nav" id="bizDocNav"></div>
+
+  <div class="sidebar-section" style="margin-top:auto; padding:16px 12px;">
+    <div style="font-size:11px;color:var(--text-muted);padding:0 8px;">
+      数据来源：飞书多维表格<br>实时同步 · 最后更新 <span id="sidebarLastUpdate">-</span>
+    </div>
+  </div>
+</aside>
+
+<!-- ===== MAIN AREA ===== -->
+<div class="main-area">
+
+<div id="loading" class="loading-overlay">
+  <div class="loading-spinner"></div>
+  <div class="loading-text">正在从飞书拉取数据...</div>
+</div>
+
+<div class="header">
+  <h1>综合管理后台</h1>
+  <div class="header-right">
+    <span id="lastUpdate" class="last-update">自动刷新: 60s</span>
+    <button class="manage-access-btn" id="manageAccessBtn" onclick="openMemberModal()">人员管理</button>
+    <div class="user-menu">
+      <div id="roleBadge" class="role-badge role-viewer" onclick="toggleUserMenu()" title="用户菜单">
+        <span class="role-dot"></span>
+        <span id="roleLabel">未登录</span>
+      </div>
+      <div class="user-dropdown" id="userDropdown">
+        <button class="user-dropdown-item" onclick="openMemberModal()">&#x1F465; 人员管理</button>
+        <button class="user-dropdown-item danger" onclick="doLogout()">&#x2192; 退出登录</button>
+      </div>
+    </div>
+    <button class="refresh-btn" onclick="refreshAll()">
+      <span class="spinner">&#x21BB;</span>
+      刷新数据
+    </button>
+  </div>
+</div>
+
+<!-- Login Overlay -->
+<div id="loginOverlay" class="login-overlay" style="display:none;">
+  <div class="login-box">
+    <h2>疆东绘梦 · 综合管理后台</h2>
+    <p>请登录以访问</p>
+    <!-- Tab switch -->
+    <div style="display:flex;gap:0;margin-bottom:24px;border:1px solid var(--border);border-radius:8px;overflow:hidden;">
+      <button id="loginTabAdmin" class="login-tab active" onclick="switchLoginTab('admin')" style="flex:1;padding:10px;font-size:13px;font-weight:600;cursor:pointer;border:none;background:var(--accent-blue);color:#fff;transition:all 0.2s;">管理员登录</button>
+      <button id="loginTabMember" class="login-tab" onclick="switchLoginTab('member')" style="flex:1;padding:10px;font-size:13px;font-weight:600;cursor:pointer;border:none;background:var(--bg-card);color:var(--text-secondary);transition:all 0.2s;">成员登录</button>
+    </div>
+    <!-- Admin login form -->
+    <div id="adminLoginForm" style="text-align:left;">
+      <div style="margin-bottom:14px;">
+        <label style="font-size:12px;color:var(--text-secondary);display:block;margin-bottom:6px;">管理员密码</label>
+        <input type="password" id="adminPwdInput" placeholder="输入管理员密码..." onkeydown="if(event.key==='Enter')doAdminLogin()"
+          style="width:100%;background:var(--bg-primary);border:1px solid var(--border);color:var(--text-primary);padding:10px 14px;border-radius:8px;font-size:14px;outline:none;box-sizing:border-box;letter-spacing:2px;">
+      </div>
+      <div id="adminLoginError" style="color:var(--accent-red);font-size:12px;margin-bottom:10px;display:none;padding:8px 12px;background:rgba(248,113,113,0.08);border-radius:6px;"></div>
+      <button onclick="doAdminLogin()" style="width:100%;padding:12px;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;border:none;background:var(--accent-yellow);color:#1a1a2e;transition:all 0.2s;">
+        &#x1F511; 管理员登录
+      </button>
+    </div>
+    <!-- Member login form -->
+    <div id="memberLoginForm" style="text-align:left;display:none;">
+      <div style="margin-bottom:14px;">
+        <label style="font-size:12px;color:var(--text-secondary);display:block;margin-bottom:6px;">飞书姓名</label>
+        <input type="text" id="memberNameInput" placeholder="输入你在飞书中的姓名..."
+          style="width:100%;background:var(--bg-primary);border:1px solid var(--border);color:var(--text-primary);padding:10px 14px;border-radius:8px;font-size:14px;outline:none;box-sizing:border-box;">
+      </div>
+      <div style="margin-bottom:14px;">
+        <label style="font-size:12px;color:var(--text-secondary);display:block;margin-bottom:6px;">访问码</label>
+        <input type="text" id="memberCodeInput" placeholder="输入管理员分配的访问码..." onkeydown="if(event.key==='Enter')doMemberLogin()"
+          style="width:100%;background:var(--bg-primary);border:1px solid var(--border);color:var(--text-primary);padding:10px 14px;border-radius:8px;font-size:14px;outline:none;box-sizing:border-box;">
+      </div>
+      <div id="memberLoginError" style="color:var(--accent-red);font-size:12px;margin-bottom:10px;display:none;padding:8px 12px;background:rgba(248,113,113,0.08);border-radius:6px;"></div>
+      <button onclick="doMemberLogin()" style="width:100%;padding:12px;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;border:none;background:var(--accent-blue);color:#fff;transition:all 0.2s;">
+        &#x1F465; 成员登录
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Member Management Modal -->
+<div id="memberModalOverlay" class="member-modal-overlay" onclick="if(event.target===this)closeMemberModal()">
+  <div class="member-modal">
+    <h3>&#x1F465; 人员权限管理</h3>
+    <div class="modal-sub">配置可访问此后台的团队成员及其权限</div>
+
+    <div style="display:flex;gap:10px;margin-bottom:16px;align-items:center;">
+      <label style="font-size:12px;color:var(--text-secondary);white-space:nowrap;">成员访问码:</label>
+      <input type="text" id="accessCodeInput" placeholder="设置成员登录用的访问码" style="flex:1;background:var(--bg-primary);border:1px solid var(--border);color:var(--text-primary);padding:8px 12px;border-radius:6px;font-size:13px;outline:none;">
+      <button onclick="setAccessCode()" style="padding:8px 14px;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;border:none;background:var(--accent-green);color:#fff;white-space:nowrap;">设置</button>
+    </div>
+
+    <div class="member-search-row">
+      <input type="text" id="memberNameInput" placeholder="输入成员姓名（如：张三）" style="flex:1;background:var(--bg-primary);border:1px solid var(--border);color:var(--text-primary);padding:9px 12px;border-radius:8px;font-size:13px;outline:none;">
+      <button class="member-add-btn" id="addMemberBtn" onclick="addMemberToWhitelist()">&#x2795; 添加</button>
+    </div>
+
+    <table class="member-table">
+      <thead>
+        <tr><th>成员</th><th>权限</th><th>操作</th></tr>
+      </thead>
+      <tbody id="memberTableBody"></tbody>
+    </table>
+
+    <div class="member-modal-actions">
+      <button class="btn-cancel-access" onclick="closeMemberModal()">取消</button>
+      <button class="btn-save-access" onclick="saveAccessConfig()">&#x2713; 保存配置</button>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- Annual Goals -->
+  <div class="section" id="goalsSection">
+    <div class="section-header">
+      <div class="section-title"><span class="icon">&#x1F3AF;</span> 年度目标</div>
+    </div>
+    <div class="goals-grid" id="goalsGrid">
+      <div class="revenue-goal-card" id="revenueGoalCard">
+        <div class="goal-label">&#x1F4B0; 年度营收目标完成进度</div>
+        <div class="revenue-progress-numbers">
+          <span class="revenue-actual" id="revenueActual">加载中...</span>
+          <span class="revenue-sep">/</span>
+          <span class="revenue-target" id="revenueTarget">5000000</span>
+          <span class="revenue-pct" id="revenuePct">0%</span>
+        </div>
+        <div class="revenue-bar-bg">
+          <div class="revenue-bar-fill" id="revenueBarFill" style="width:0%"></div>
+        </div>
+        <div class="revenue-source">
+          <span>&#x1F4CA; 数据来源：AIGC收发包记录表 第28列（毛利率）求和</span>
+          <a href="https://i7qoo1pvz2.feishu.cn/wiki/SwYywGwsIiGW2kk0RfrcGD6Dnwf" target="_blank" rel="noopener">查看原表 &#x2197;</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats Overview -->
+  <div class="section" id="statsSection">
+    <div class="stats-row" id="statsRow">
+      <a class="stat-card" href="https://i7qoo1pvz2.feishu.cn/base/PjvabDc6HaYtMVsblsMc88ikn7e" target="_blank" rel="noopener">
+        <div class="stat-label">项目日报</div>
+        <div class="stat-value blue" id="statProjects">-</div>
+      </a>
+      <a class="stat-card" href="https://i7qoo1pvz2.feishu.cn/base/RGtxbKNK5amc74slDH6cN3Yfnib" target="_blank" rel="noopener">
+        <div class="stat-label">PM管理表</div>
+        <div class="stat-value green" id="statTasksActive">-</div>
+      </a>
+      <div class="stat-card" onclick="scrollToSection('riskSection')">
+        <div class="stat-label">风险预警</div>
+        <div class="stat-value red" id="statRisks">-</div>
+      </div>
+      <a class="stat-card" href="https://i7qoo1pvz2.feishu.cn/base/UfYibsOT5aGcoasdATPcS99xnvh" target="_blank" rel="noopener">
+        <div class="stat-label">待审批报销</div>
+        <div class="stat-value yellow" id="statPending">-</div>
+      </a>
+      <a class="stat-card" href="https://i7qoo1pvz2.feishu.cn/base/N5Fyb7cCYaINqis943oc224knFc" target="_blank" rel="noopener">
+        <div class="stat-label">供应商数量</div>
+        <div class="stat-value blue" id="statSuppliers">-</div>
+      </a>
+    </div>
+  </div>
+
+  <!-- Project Progress -->
+  <div class="section" id="projectsSection">
+    <div class="section-header">
+      <div class="section-title"><span class="icon">&#x1F4CA;</span> 项目进度总览 <span class="section-badge" id="projectCount">0</span></div>
+      <button class="save-goals-btn" onclick="openProjectModal()" style="background:var(--accent-purple);">&#x1F4D0; 查看全部项目详情</button>
+    </div>
+    <div class="stats-row" id="projectsSummary"></div>
+  </div>
+
+  <!-- Project Progress Summary -->
+  <div class="section" id="projectSummarySection" style="display:none">
+    <div class="section-header">
+      <div class="section-title"><span class="icon">&#x1F4DD;</span> 项目进度总结</div>
+    </div>
+    <div id="projectSummaryContent" style="
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px 24px;
+      font-size: 13px;
+      line-height: 2;
+      color: var(--text-primary);
+      white-space: pre-wrap;
+    ">加载中...</div>
+  </div>
+
+  <!-- Project Detail Modal -->
+  <div id="projectModal" class="modal-overlay" onclick="if(event.target===this)closeProjectModal()">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div class="modal-title"><span class="icon">&#x1F4CA;</span> 全部项目详情 <span class="section-badge" id="modalProjectCount">0</span></div>
+        <div style="display:flex;align-items:center;gap:12px;">
+          <button class="save-goals-btn" onclick="showAddProjectMenu()" id="addProjectToggleBtn" style="background:var(--accent-green);">&#x2795; 添加项目</button>
+          <input type="text" id="projectSearchInput" placeholder="搜索项目名称..." class="project-search" oninput="filterProjectTable()">
+          <button class="modal-close" onclick="closeProjectModal()">&#x2715;</button>
+        </div>
+      </div>
+      <!-- Add Project Menu (choose method) -->
+      <div id="addProjectMenu" class="add-project-form" style="display:none;">
+        <div class="add-project-form-inner">
+          <div class="add-project-title">&#x2795; 添加新项目</div>
+          <div style="display:flex;gap:12px;margin-top:12px;">
+            <div onclick="toggleAddProjectForm()" style="flex:1;padding:20px;border-radius:10px;background:var(--bg-card);border:1px solid var(--border);cursor:pointer;text-align:center;transition:all 0.15s;" onmouseover="this.style.borderColor='var(--accent-green)';this.style.background='var(--accent-green)10'" onmouseout="this.style.borderColor='var(--border)';this.style.background='var(--bg-card)'">
+              <div style="font-size:24px;margin-bottom:8px;">&#x1F4DD;</div>
+              <div style="font-weight:600;font-size:14px;">手动添加</div>
+              <div style="font-size:11px;color:var(--text-muted);margin-top:4px;">粘贴飞书文档链接</div>
+            </div>
+            <div onclick="showTemplateAddForm()" style="flex:1;padding:20px;border-radius:10px;background:var(--bg-card);border:1px solid var(--border);cursor:pointer;text-align:center;transition:all 0.15s;" onmouseover="this.style.borderColor='var(--accent-cyan)';this.style.background='var(--accent-cyan)10'" onmouseout="this.style.borderColor='var(--border)';this.style.background='var(--bg-card)'">
+              <div style="font-size:24px;margin-bottom:8px;">&#x1F4C4;</div>
+              <div style="font-weight:600;font-size:14px;">使用模板</div>
+              <div style="font-size:11px;color:var(--text-muted);margin-top:4px;">自动创建空白文档</div>
+            </div>
+          </div>
+          <div class="add-project-actions">
+            <button class="save-goals-btn" onclick="hideAddProjectMenu()" style="background:var(--bg-card);border-color:var(--border);color:var(--text-secondary);">取消</button>
+          </div>
+        </div>
+      </div>
+      <!-- Template Add Form -->
+      <div id="templateAddForm" class="add-project-form" style="display:none;">
+        <div class="add-project-form-inner">
+          <div class="add-project-title">&#x1F4C4; 使用模板添加项目</div>
+          <div style="font-size:11px;color:var(--text-muted);margin-bottom:12px;">将基于标准模板创建一份空白飞书文档，并自动添加到项目列表</div>
+          <div class="add-project-fields">
+            <div class="add-project-field">
+              <label>项目名称 <span style="color:#e74c3c;">*</span></label>
+              <input type="text" id="templateProjectName" class="project-search" placeholder="例: 字节-X14-AIGC-魅魔展示动画" style="width:100%">
+            </div>
+          </div>
+          <div class="add-project-actions">
+            <button class="save-goals-btn" id="submitTemplateBtn" onclick="submitTemplateProject()">&#x2705; 创建并添加</button>
+            <button class="save-goals-btn" onclick="showAddProjectMenu()" style="background:var(--bg-card);border-color:var(--border);color:var(--text-secondary);">&#x2190; 返回</button>
+          </div>
+        </div>
+      </div>
+      <!-- Add Project Form -->
+      <div id="addProjectForm" class="add-project-form" style="display:none;">
+        <div class="add-project-form-inner">
+          <div class="add-project-title">&#x2795; 添加新项目</div>
+          <div class="add-project-fields">
+            <div class="add-project-field">
+              <label>飞书文档链接 <span style="color:var(--text-muted);font-weight:400">(docx)</span></label>
+              <input type="text" id="newProjectUrl" class="project-search" placeholder="https://i7qoo1pvz2.feishu.cn/docx/..." style="width:100%">
+            </div>
+            <div class="add-project-field">
+              <label>项目名称 <span style="color:var(--text-muted);font-weight:400">(留空则自动从文档抓取)</span></label>
+              <input type="text" id="newProjectName" class="project-search" placeholder="例: 字节-X14-AIGC-魅魔展示动画" style="width:100%">
+            </div>
+          </div>
+          <div class="add-project-actions">
+            <button class="save-goals-btn" onclick="submitNewProject(event)">&#x2705; 确认添加</button>
+            <button class="save-goals-btn" onclick="toggleAddProjectForm()" style="background:var(--bg-card);border-color:var(--border);color:var(--text-secondary);">取消</button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-body">
+        <table class="data-table project-detail-table" id="projectDetailTable">
+          <thead>
+            <tr>
+              <th>项目名称</th>
+              <th>类型</th>
+              <th>状态</th>
+              <th>进度</th>
+              <th>风险</th>
+              <th>PM</th>
+              <th>制作人员</th>
+              <th>商务接口人</th>
+              <th>截止时间</th>
+              <th>进度说明</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody id="projectDetailBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Task Board + Risk Panel -->
+  <div class="two-col">
+    <div class="section" id="tasksSection">
+      <div class="section-header">
+        <div class="section-title"><span class="icon">&#x1F4CB;</span> 任务看板</div>
+      </div>
+      <div class="task-board" id="taskBoard"></div>
+    </div>
+    <div class="section" id="riskSection">
+      <div class="section-header">
+        <div class="section-title"><span class="icon">&#x26A0;</span> 风险预警 <span class="section-badge" id="riskCount" style="background:var(--accent-red)">0</span></div>
+      </div>
+      <div class="risk-list" id="riskList"></div>
+    </div>
+  </div>
+
+  <!-- Finance + Suppliers -->
+  <div class="two-col">
+    <div class="section">
+      <div class="section-header">
+        <div class="section-title"><span class="icon">&#x1F4B3;</span> 财务概览</div>
+        <a href="https://i7qoo1pvz2.feishu.cn/base/UfYibsOT5aGcoasdATPcS99xnvh" target="_blank" rel="noopener" style="font-size:12px;color:var(--accent-blue);text-decoration:none;">查看完整表格 &#x2197;</a>
+      </div>
+      <div id="financePanel"></div>
+    </div>
+    <div class="section">
+      <div class="section-header">
+        <div class="section-title"><span class="icon">&#x1F91D;</span> 供应商管理</div>
+        <a href="https://i7qoo1pvz2.feishu.cn/base/N5Fyb7cCYaINqis943oc224knFc" target="_blank" rel="noopener" style="font-size:12px;color:var(--accent-blue);text-decoration:none;">查看完整表格 &#x2197;</a>
+      </div>
+      <div id="supplierPanel"></div>
+    </div>
+  </div>
+
+  <!-- Team Members -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-title"><span class="icon">&#x1F465;</span> 团队成员</div>
+      <a href="https://i7qoo1pvz2.feishu.cn/base/RGtxbKNK5amc74slDH6cN3Yfnib" target="_blank" rel="noopener" style="font-size:12px;color:var(--accent-blue);text-decoration:none;">查看任务管理 &#x2197;</a>
+    </div>
+    <div id="teamPanel"></div>
+  </div>
+
+</div><!-- /container -->
+</div><!-- /main-area -->
+
+<!-- ===== AUTH MODAL ===== -->
+<div id="toast" class="toast"></div>
+
+<script>
+// ==================== FEISHU OAUTH & ACCESS CONTROL ====================
+let currentUser = null; // { open_id, name, avatar, role }
+let authToken = null;
+let allFeishuMembers = [];
+let localWhitelist = []; // working copy
+
+const ROLE_LABELS = {
+  admin:  '管理员',
+  editor: '编辑者',
+  viewer: '查看者'
+};
+const ROLE_BADGE_CLS = {
+  admin:  'role-admin',
+  editor: 'role-editor',
+  viewer: 'role-viewer'
+};
+
+function getCurrentRole() { return currentUser ? currentUser.role : null; }
+function canAdmin() { return currentUser && currentUser.role === 'admin'; }
+function canEdit()  { return currentUser && (currentUser.role === 'admin' || currentUser.role === 'editor'); }
+
+// ========== Auth Init ==========
+async function initAuth() {
+  authToken = sessionStorage.getItem('dash_token');
+  if (!authToken) {
+    showLoginView();
+    return;
+  }
+
+  try {
+    const res = await fetch('/api-whoami', {
+      headers: { 'Authorization': 'Bearer ' + authToken }
+    });
+    const data = await res.json();
+    if (data.authenticated && data.role) {
+      currentUser = { open_id: data.open_id, name: data.name, avatar: data.avatar, role: data.role };
+      updateRoleBadge();
+      applyRoleRestrictions();
+      hideLoginView();
+    } else {
+      showLoginView();
+    }
+  } catch(e) {
+    showLoginView();
+  }
+}
+
+function showLoginView() {
+  document.getElementById('loginOverlay').style.display = 'flex';
+  currentUser = null;
+  updateRoleBadge();
+}
+
+function hideLoginView() {
+  document.getElementById('loginOverlay').style.display = 'none';
+}
+
+// Login tab switching
+function switchLoginTab(tab) {
+  const adminTab = document.getElementById('loginTabAdmin');
+  const memberTab = document.getElementById('loginTabMember');
+  const adminForm = document.getElementById('adminLoginForm');
+  const memberForm = document.getElementById('memberLoginForm');
+  if (tab === 'admin') {
+    adminTab.style.background = 'var(--accent-blue)'; adminTab.style.color = '#fff';
+    memberTab.style.background = 'var(--bg-card)'; memberTab.style.color = 'var(--text-secondary)';
+    adminForm.style.display = ''; memberForm.style.display = 'none';
+  } else {
+    memberTab.style.background = 'var(--accent-blue)'; memberTab.style.color = '#fff';
+    adminTab.style.background = 'var(--bg-card)'; adminTab.style.color = 'var(--text-secondary)';
+    memberForm.style.display = ''; adminForm.style.display = 'none';
+  }
+}
+
+// Admin login
+async function doAdminLogin() {
+  const pwd = document.getElementById('adminPwdInput').value;
+  const errEl = document.getElementById('adminLoginError');
+  errEl.style.display = 'none';
+  if (!pwd) { errEl.textContent = '请输入密码'; errEl.style.display = 'block'; return; }
+
+  try {
+    const res = await fetch('/auth/admin-login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ password: pwd })
+    });
+    const data = await res.json();
+    if (data.ok) {
+      authToken = data.token;
+      currentUser = { open_id: data.name, name: data.name, avatar: data.avatar, role: data.role };
+      sessionStorage.setItem('dash_token', data.token);
+      updateRoleBadge();
+      applyRoleRestrictions();
+      hideLoginView();
+      loadGoals(); refreshAll(); setInterval(() => refreshAll(true), 60000); loadSidebarNames();
+      showToast('管理员登录成功');
+    } else {
+      errEl.textContent = data.error || '登录失败';
+      errEl.style.display = 'block';
+    }
+  } catch(e) {
+    errEl.textContent = '网络错误';
+    errEl.style.display = 'block';
+  }
+}
+
+// Member login
+async function doMemberLogin() {
+  const name = document.getElementById('memberNameInput').value.trim();
+  const code = document.getElementById('memberCodeInput').value.trim();
+  const errEl = document.getElementById('memberLoginError');
+  errEl.style.display = 'none';
+  if (!name || !code) { errEl.textContent = '请输入姓名和访问码'; errEl.style.display = 'block'; return; }
+
+  try {
+    const res = await fetch('/auth/login-by-code', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: name, code: code })
+    });
+    const data = await res.json();
+    if (data.ok) {
+      authToken = data.token;
+      currentUser = { open_id: data.name, name: data.name, avatar: data.avatar, role: data.role };
+      sessionStorage.setItem('dash_token', data.token);
+      updateRoleBadge();
+      applyRoleRestrictions();
+      hideLoginView();
+      loadGoals(); refreshAll(); setInterval(() => refreshAll(true), 60000); loadSidebarNames();
+      showToast('欢迎, ' + data.name);
+    } else {
+      errEl.textContent = data.error || '登录失败';
+      errEl.style.display = 'block';
+    }
+  } catch(e) {
+    errEl.textContent = '网络错误';
+    errEl.style.display = 'block';
+  }
+}
+
+function updateRoleBadge() {
+  const badge = document.getElementById('roleBadge');
+  const label = document.getElementById('roleLabel');
+  const manageBtn = document.getElementById('manageAccessBtn');
+
+  if (!currentUser) {
+    badge.className = 'role-badge role-viewer';
+    label.textContent = '未登录';
+    if (manageBtn) manageBtn.className = 'manage-access-btn';
+    return;
+  }
+
+  const cls = ROLE_BADGE_CLS[currentUser.role] || 'role-viewer';
+  badge.className = 'role-badge ' + cls;
+  label.textContent = currentUser.name;
+
+  if (manageBtn) {
+    manageBtn.className = canAdmin() ? 'manage-access-btn visible' : 'manage-access-btn';
+  }
+}
+
+function applyRoleRestrictions() {
+  const isAdmin = canAdmin();
+  const isEditor = canEdit();
+
+  document.querySelectorAll('.delete-project-btn').forEach(btn => {
+    btn.style.display = isAdmin ? '' : 'none';
+  });
+
+  const addBtn = document.getElementById('addProjectToggleBtn');
+  if (addBtn) addBtn.style.display = isAdmin ? '' : 'none';
+
+  document.querySelectorAll('.status-select').forEach(sel => {
+    sel.disabled = !isEditor;
+    sel.style.opacity = isEditor ? '' : '0.5';
+    sel.style.cursor = isEditor ? '' : 'not-allowed';
+  });
+}
+
+// User dropdown menu
+function toggleUserMenu() {
+  const dd = document.getElementById('userDropdown');
+  dd.classList.toggle('active');
+  // Update manage btn visibility in dropdown
+  const manageItem = dd.querySelector('.user-dropdown-item:not(.danger)');
+  if (manageItem) manageItem.style.display = canAdmin() ? '' : 'none';
+}
+// Close dropdown on outside click
+document.addEventListener('click', function(e) {
+  const dd = document.getElementById('userDropdown');
+  const menu = document.querySelector('.user-menu');
+  if (dd && menu && !menu.contains(e.target)) {
+    dd.classList.remove('active');
+  }
+});
+
+async function doLogout() {
+  try {
+    await fetch('/api-logout', {
+      method: 'POST',
+      headers: { 'Authorization': 'Bearer ' + authToken }
+    });
+  } catch(e) {}
+  authToken = null;
+  currentUser = null;
+  sessionStorage.removeItem('dash_token');
+  document.getElementById('userDropdown').classList.remove('active');
+  updateRoleBadge();
+  applyRoleRestrictions();
+  showLoginView();
+  showToast('已退出登录');
+}
+
+// ========== Member Management Modal ==========
+async function openMemberModal() {
+  document.getElementById('userDropdown').classList.remove('active');
+  if (!canAdmin()) {
+    showToast('需要管理员权限');
+    return;
+  }
+  const overlay = document.getElementById('memberModalOverlay');
+  overlay.classList.add('active');
+
+  // Load current whitelist
+  try {
+    const res = await fetch('/api-load-access', {
+      headers: { 'Authorization': 'Bearer ' + authToken }
+    });
+    const data = await res.json();
+    if (data.code === 0) {
+      localWhitelist = JSON.parse(JSON.stringify(data.whitelist));
+      renderMemberTable();
+    }
+  } catch(e) {
+    showToast('加载权限配置失败');
+  }
+
+  // Also load access code
+  try {
+    const res2 = await fetch('/api-load-access', {
+      headers: { 'Authorization': 'Bearer ' + authToken }
+    });
+    const data2 = await res2.json();
+    document.getElementById('accessCodeInput').value = data2.access_code || '';
+  } catch(e) {}
+}
+
+function closeMemberModal() {
+  document.getElementById('memberModalOverlay').classList.remove('active');
+}
+
+async function setAccessCode() {
+  const code = document.getElementById('accessCodeInput').value.trim();
+  try {
+    const res = await fetch('/api-set-access-code', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + authToken },
+      body: JSON.stringify({ access_code: code })
+    });
+    const data = await res.json();
+    if (data.ok) {
+      showToast('访问码已' + (code ? '设置' : '清除'));
+    } else {
+      showToast('设置失败: ' + (data.error || ''));
+    }
+  } catch(e) {
+    showToast('设置失败');
+  }
+}
+
+function addMemberToWhitelist() {
+  const nameInput = document.getElementById('memberNameInput');
+  const name = nameInput.value.trim();
+  if (!name) { showToast('请输入成员姓名'); return; }
+
+  // Check if already in whitelist (case-insensitive)
+  if (localWhitelist.find(w => w.name && w.name.trim().toLowerCase() === name.toLowerCase())) {
+    showToast('该成员已在列表中');
+    return;
+  }
+
+  localWhitelist.push({
+    name: name,
+    role: 'viewer'
+  });
+  nameInput.value = '';
+  renderMemberTable();
+}
+
+function removeMemberFromWhitelist(index) {
+  const member = localWhitelist[index];
+  if (!member) return;
+  if (member.role === 'admin' && localWhitelist.filter(w => w.role === 'admin').length <= 1) {
+    showToast('至少保留一个管理员');
+    return;
+  }
+  localWhitelist.splice(index, 1);
+  renderMemberTable();
+}
+
+function changeMemberRole(index, newRole) {
+  const member = localWhitelist[index];
+  if (!member) return;
+  // Prevent removing last admin
+  if (member.role === 'admin' && newRole !== 'admin' && localWhitelist.filter(w => w.role === 'admin').length <= 1) {
+    showToast('至少保留一个管理员');
+    renderMemberTable();
+    return;
+  }
+  member.role = newRole;
+}
+
+function renderMemberTable() {
+  const tbody = document.getElementById('memberTableBody');
+  tbody.innerHTML = '';
+  localWhitelist.forEach((m, i) => {
+    const isAdminOnly = m.role === 'admin' && localWhitelist.filter(w => w.role === 'admin').length <= 1;
+    const displayName = m.name || '未知';
+    const initial = (displayName[0] || '?');
+    const row = document.createElement('tr');
+    row.innerHTML =
+      '<td><span style="display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:var(--bg-card);font-size:12px;margin-right:8px;vertical-align:middle;">' + initial + '</span><span class="member-name">' + escapeHtml(displayName) + '</span></td>' +
+      '<td><select class="role-select" onchange="changeMemberRole(' + i + ',this.value)"' + (isAdminOnly ? ' disabled' : '') + '>' +
+        '<option value="admin"' + (m.role === 'admin' ? ' selected' : '') + '>管理员</option>' +
+        '<option value="editor"' + (m.role === 'editor' ? ' selected' : '') + '>编辑者</option>' +
+        '<option value="viewer"' + (m.role === 'viewer' ? ' selected' : '') + '>查看者</option>' +
+      '</select></td>' +
+      '<td><button class="remove-member-btn" onclick="removeMemberFromWhitelist(' + i + ')"' + (isAdminOnly ? ' disabled title="至少保留一个管理员"' : '') + '>&#x2715;</button></td>';
+    tbody.appendChild(row);
+  });
+}
+
+async function saveAccessConfig() {
+  try {
+    const res = await fetch('/api-save-access', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + authToken },
+      body: JSON.stringify({ whitelist: localWhitelist })
+    });
+    const data = await res.json();
+    if (data.ok) {
+      showToast('权限配置已保存');
+      closeMemberModal();
+      // Refresh current user role in case it changed
+      await initAuth();
+    } else {
+      showToast('保存失败: ' + (data.error || ''));
+    }
+  } catch(e) {
+    showToast('保存失败');
+  }
+}
+
+// ==================== CONFIG ====================
+const APP_TOKENS = {
+  panpu: 'PjvabDc6HaYtMVsblsMc88ikn7e',
+  cg: 'N5Fyb7cCYaINqis943oc224knFc',
+  finance: 'UfYibsOT5aGcoasdATPcS99xnvh',
+  task: 'RGtxbKNK5amc74slDH6cN3Yfnib'
+};
+const TABLE_IDS = {
+  panpuMain: 'tblbEetgui4y3G9j',
+  cgQuality: 'tblFpV4mrOi9babk',
+  cgVideo: 'tblY5EYCUjtOnCBl',
+  cgIngame: 'tbl6iG63c7FFMp5I',
+  reimbursement: 'tblD94YZaL0S3xk4',
+  settlement: 'tblPdCSPGDW0KhT1',
+  taskList: 'tblrE7rXTVyQz92T',
+  members: 'tbluRoyO6zrnKMcC',
+  dailyCheckin: 'tblIyDFbDCJvBMlX',
+  quoteSystem: 'tbl5bB0jsBAQzMHV',
+  fileSystem: 'tbljNv5IuyRvrF2G',
+};
+const FEISHU_BASE = 'https://i7qoo1pvz2.feishu.cn/base';
+
+// ==================== HELPERS ====================
+// Shorten a URL to just the path tail for display
+function shortenUrl(url) {
+  if (!url || !url.startsWith('http')) return url;
+  try {
+    const parts = url.replace(/\/$/, '').split('/');
+    const last = parts[parts.length - 1];
+    // If the last segment is a meaningful slug (not just a hash like OgVtwOjGhibAzYkMKNucbcEcngb)
+    if (last && last.length > 12 && /^[a-zA-Z0-9]+$/.test(last)) {
+      // It's likely a document ID, show the parent segment or "文档"
+      const parent = parts[parts.length - 2] || '';
+      const typeLabel = parent === 'docx' ? '飞书文档' : parent === 'wiki' ? '知识库文档' : '文档';
+      return typeLabel + ' ' + last.substring(0, 8) + '...';
+    }
+    return last || url;
+  } catch (e) { return url; }
+}
+
+function feishuGet(path) {
+  return fetch('/api' + path, {
+    headers: authToken ? { 'Authorization': 'Bearer ' + authToken } : {}
+  }).then(r => r.json());
+}
+function listRecords(appToken, tableId, pageSize = 500) {
+  let allItems = [];
+  let pageToken = '';
+  function next() {
+    const p = `/bitable/v1/apps/${appToken}/tables/${tableId}/records?page_size=${pageSize}${pageToken ? '&page_token=' + pageToken : ''}&automatic_fields=true`;
+    return feishuGet(p).then(res => {
+      if (res.code !== 0) { console.error('API error:', res); return allItems; }
+      allItems = allItems.concat(res.data.items || []);
+      pageToken = res.data.page_token || '';
+      if (pageToken && allItems.length < (res.data.total || 0)) return next();
+      return allItems;
+    });
+  }
+  return next();
+}
+function getFieldVal(record, fieldName) {
+  const f = record.fields[fieldName];
+  if (f === undefined || f === null) return '';
+  if (typeof f === 'string') return f;
+  if (typeof f === 'number') return f;
+  if (Array.isArray(f)) {
+    if (f.length === 0) return '';
+    if (typeof f[0] === 'string') return f.join('、');
+    if (f[0].type === 'text') return f.map(x => x.text || '').join('');
+    if (f[0].type === 'mention') return f.map(x => x.text || '').join('');
+    if (f[0].type === 'user') return f.map(x => x.name || '').join(', ');
+    // MultiSelect / Select array: [{name:"买量",color:0}, ...]
+    if (f[0].name !== undefined) return f.map(x => x.name || '').join('、');
+    return JSON.stringify(f);
+  }
+  if (typeof f === 'object' && f.link) return (f.text || f.link).trim();
+  return String(f);
+}
+function getUserName(userArr) {
+  if (!userArr || !Array.isArray(userArr)) return '-';
+  return userArr.map(u => u.name || '').filter(Boolean).join(', ') || '-';
+}
+function formatDate(ts) {
+  if (!ts) return '-';
+  const d = new Date(ts);
+  return `${d.getFullYear()}/${String(d.getMonth()+1).padStart(2,'0')}/${String(d.getDate()).padStart(2,'0')}`;
+}
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+function scrollToSection(id) {
+  document.getElementById(id).scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// ==================== RENDER ====================
+let allProjectRecords = [];
+const docInfoCache = {}; // docUrl -> { pm, artists, bizContact, progressNote }
+
+function renderProjectSummary(records) {
+  allProjectRecords = records;
+  const filtered = records.filter(r => {
+    const name = getFieldVal(r, '需求文档链接');
+    return name && name.trim().length > 0;
+  });
+
+  const total = filtered.length;
+  // Status stats based on "优先级" field (displayed as "状态"): 制作中/未启动/已完成
+  // Empty status defaults to "制作中" (matches the select dropdown default)
+  function getStatus(r) {
+    const s = getFieldVal(r, '优先级');
+    if (!s) return '制作中'; // default when field is empty
+    if (s.includes('已完成') || s.includes('完成')) return '已完成';
+    if (s.includes('未启动') || s.includes('未开始')) return '未启动';
+    if (s.includes('制作中') || s.includes('进行中')) return '制作中';
+    return '制作中'; // any other value defaults to 制作中
+  }
+  const statusCompleted = filtered.filter(r => getStatus(r) === '已完成').length;
+  const statusInProgress = filtered.filter(r => getStatus(r) === '制作中').length;
+  const statusNotStarted = filtered.filter(r => getStatus(r) === '未启动').length;
+  const highRisk = filtered.filter(r => {
+    const risk = getFieldVal(r, '风险评估');
+    return risk && (risk.includes('1级') || risk.includes('2级'));
+  }).length;
+  const avgProgress = total > 0 ? Math.round(filtered.reduce((s, r) => s + (typeof getFieldVal(r, '当前进度评估') === 'number' ? getFieldVal(r, '当前进度评估') : 0), 0) / total) : 0;
+
+  document.getElementById('projectCount').textContent = total;
+  document.getElementById('sidebarProjectCount').textContent = total;
+
+  const summary = document.getElementById('projectsSummary');
+  summary.innerHTML = `
+    <div class="stat-card" onclick="openProjectModal()" style="cursor:pointer">
+      <div class="stat-label">全部项目详情</div>
+      <div class="stat-value blue">${total}</div>
+    </div>
+    <div class="stat-card" onclick="openProjectModal()" style="cursor:pointer">
+      <div class="stat-label">进行中</div>
+      <div class="stat-value green">${statusInProgress}</div>
+    </div>
+    <div class="stat-card" onclick="openProjectModal()" style="cursor:pointer">
+      <div class="stat-label">已完成</div>
+      <div class="stat-value" style="color:var(--accent-cyan)">${statusCompleted}</div>
+    </div>
+    <div class="stat-card" onclick="openProjectModal()" style="cursor:pointer">
+      <div class="stat-label">平均进度</div>
+      <div class="stat-value yellow">${avgProgress}%</div>
+    </div>
+    <div class="stat-card" onclick="openProjectModal()" style="cursor:pointer">
+      <div class="stat-label">高风险项目</div>
+      <div class="stat-value red">${highRisk}</div>
+    </div>
+  `;
+}
+
+function openProjectModal() {
+  renderProjectDetailTable(allProjectRecords);
+  document.getElementById('projectModal').classList.add('active');
+  document.body.style.overflow = 'hidden';
+  // Async fetch doc info for each project
+  fetchDocInfoForProjects(allProjectRecords);
+}
+function closeProjectModal() {
+  document.getElementById('projectModal').classList.remove('active');
+  document.body.style.overflow = '';
+}
+
+// Fetch doc content and update table cells with PM/artists etc
+async function fetchDocInfoForProjects(records) {
+  const filtered = records.filter(r => {
+    const linkField = r.fields['需求文档链接'];
+    return linkField && linkField.link;
+  });
+
+  const promises = filtered.map(async (r) => {
+    const linkField = r.fields['需求文档链接'];
+    const docUrl = linkField.link;
+
+    // If already cached, skip fetch but still update table cells (in case re-rendered)
+    if (docInfoCache[docUrl]) {
+      return { url: docUrl, info: docInfoCache[docUrl] };
+    }
+
+    try {
+      const res = await fetch('/api-doc-info?url=' + encodeURIComponent(docUrl));
+      if (!res.ok) { console.warn('doc-info fetch failed for', docUrl, res.status); return null; }
+      const info = await res.json();
+      if (info.error) { console.warn('doc-info error for', docUrl, info.error); return null; }
+
+      // Cache the result
+      docInfoCache[docUrl] = {
+        docTitle: info._docTitle || '',
+        pm: info.pm || '',
+        artists: info.artists || '',
+        bizContact: info.bizContact || '',
+        progressNote: info.progressNote || ''
+      };
+
+      // Update table cells
+      const allRows = document.querySelectorAll('#projectDetailBody tr[data-doc-url]');
+      let row = null;
+      for (const tr of allRows) {
+        if (tr.getAttribute('data-doc-url') === docUrl) { row = tr; break; }
+      }
+      if (!row) {
+        console.warn('row not found for docUrl:', docUrl);
+        return { url: docUrl, info: docInfoCache[docUrl] };
+      }
+
+      function updateCell(cellIdx, value) {
+        if (!value || !row.cells[cellIdx]) return;
+        const span = row.cells[cellIdx].querySelector('.doc-field-placeholder');
+        if (span) { span.textContent = value; span.classList.add('loaded'); }
+        else { row.cells[cellIdx].textContent = value; }
+      }
+
+      updateCell(5, info.pm);
+      updateCell(6, info.artists);
+      updateCell(7, info.bizContact);
+      // Update progress note only if currently empty or dash
+      if (info.progressNote && row.cells[9]) {
+        const currentText = (row.cells[9].textContent || '').trim();
+        if (!currentText || currentText === '-') {
+          updateCell(9, info.progressNote);
+        }
+      }
+
+      // Update project name cell (col 0) if doc title is available and current name is placeholder
+      if (info._docTitle && row.cells[0]) {
+        const currentName = row.cells[0].textContent.trim();
+        if (currentName.startsWith('http') || currentName.includes('...') || currentName.includes('知识库') || currentName.includes('飞书文档') || currentName === '未命名项目') {
+          row.cells[0].textContent = info._docTitle;
+          row.setAttribute('data-name', info._docTitle);
+        }
+      }
+
+      row.setAttribute('data-synced', 'true');
+      return { url: docUrl, info: docInfoCache[docUrl] };
+    } catch (e) {
+      console.warn('doc-info exception for', docUrl, e);
+      return null;
+    }
+  });
+
+  await Promise.all(promises);
+}
+function filterProjectTable() {
+  const keyword = document.getElementById('projectSearchInput').value.trim().toLowerCase();
+  const rows = document.querySelectorAll('#projectDetailBody tr');
+  rows.forEach(row => {
+    const name = (row.cells[0] && row.cells[0].textContent) || '';
+    const docUrl = row.getAttribute('data-doc-url') || '';
+    row.style.display = !keyword || name.toLowerCase().includes(keyword) || docUrl.toLowerCase().includes(keyword) ? '' : 'none';
+  });
+}
+
+function renderProjectDetailTable(records) {
+  const filtered = records.filter(r => {
+    const name = getFieldVal(r, '需求文档链接');
+    return name && name.trim().length > 0;
+  });
+  document.getElementById('modalProjectCount').textContent = filtered.length;
+  const tbody = document.getElementById('projectDetailBody');
+
+  if (filtered.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="11" class="empty-state">暂无项目数据</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = filtered.map((r, idx) => {
+    const linkField = r.fields['需求文档链接'];
+    const docLink = (linkField && linkField.link) ? linkField.link : '';
+    const cachedInfo = docLink ? docInfoCache[docLink] : null;
+
+    // Name priority: docInfoCache title > linkField.text (if not URL) > shortenUrl fallback
+    let rawName = '';
+    if (cachedInfo && cachedInfo.docTitle) {
+      rawName = cachedInfo.docTitle;
+    } else if (linkField && linkField.text && !linkField.text.startsWith('http')) {
+      rawName = linkField.text;
+    } else if (linkField && linkField.text) {
+      rawName = shortenUrl(linkField.text);
+    }
+    const name = rawName || '未命名项目';
+    const type = getFieldVal(r, '需求类型');
+    const priority = getFieldVal(r, '优先级');
+    const progress = getFieldVal(r, '当前进度评估');
+    const risk = getFieldVal(r, '风险评估');
+
+    // Use cached doc info for PM/artists/bizContact/progressNote
+    const pm = cachedInfo && cachedInfo.pm ? cachedInfo.pm : getUserName(r.fields['PM']);
+    const artist = cachedInfo && cachedInfo.artists ? cachedInfo.artists : getUserName(r.fields['制作人员']);
+    const bizContact = cachedInfo && cachedInfo.bizContact ? cachedInfo.bizContact : getUserName(r.fields['商务接口人']);
+    const note = getFieldVal(r, '进度情况说明') || (cachedInfo && cachedInfo.progressNote) || '';
+
+    const progressNum = typeof progress === 'number' ? progress : 0;
+    let progressColor = 'var(--accent-red)';
+    if (progressNum >= 70) progressColor = 'var(--accent-green)';
+    else if (progressNum >= 40) progressColor = 'var(--accent-yellow)';
+
+    let riskClass = '';
+    let riskLabel = risk || '-';
+    if (risk.includes('1级')) { riskClass = 'risk-1'; riskLabel = '1级'; }
+    else if (risk.includes('2级')) { riskClass = 'risk-2'; riskLabel = '2级'; }
+    else if (risk.includes('3级')) { riskClass = 'risk-3'; riskLabel = '3级'; }
+    else { riskClass = 'no-risk'; }
+
+    let statusClass = '';
+    let statusVal = '制作中';
+    if (priority.includes('已完成') || priority.includes('完成')) { statusVal = '已完成'; statusClass = 'tag green'; }
+    else if (priority.includes('未启动') || priority.includes('未开始')) { statusVal = '未启动'; statusClass = 'tag gray'; }
+    else { statusClass = 'tag blue'; }
+
+    const docUrlAttr = docLink ? escapeHtml(docLink) : '';
+    const recordId = r.record_id || '';
+
+    const deadline = getFieldVal(r, '截止时间');
+    const deadlineStr = typeof deadline === 'number' ? formatDate(deadline) : (deadline || '-');
+
+    const pmLoaded = cachedInfo && cachedInfo.pm ? ' loaded' : '';
+    const artistLoaded = cachedInfo && cachedInfo.artists ? ' loaded' : '';
+    const bizLoaded = cachedInfo && cachedInfo.bizContact ? ' loaded' : '';
+    const noteLoaded = (cachedInfo && cachedInfo.progressNote) || note ? ' loaded' : '';
+
+    return `<tr data-doc-url="${docUrlAttr}" data-idx="${idx}" data-record-id="${recordId}">
+      <td style="font-weight:500;max-width:200px">${escapeHtml(name)}</td>
+      <td>${type ? `<span class="tag type">${escapeHtml(type)}</span>` : '-'}</td>
+      <td>
+        <select class="status-select" data-record-id="${recordId}" onchange="updateProjectStatus(this)" style="
+          padding:3px 6px;border-radius:6px;font-size:12px;font-weight:600;
+          border:1px solid var(--border);background:var(--bg-card);color:var(--text-primary);
+          cursor:pointer;outline:none;
+        ">
+          <option value="未启动" ${statusVal==='未启动'?'selected':''}>未启动</option>
+          <option value="制作中" ${statusVal==='制作中'?'selected':''}>制作中</option>
+          <option value="已完成" ${statusVal==='已完成'?'selected':''}>已完成</option>
+        </select>
+      </td>
+      <td>
+        <div class="progress-cell">
+          <div class="mini-bar"><div class="mini-bar-fill" style="width:${progressNum}%;background:${progressColor}"></div></div>
+          <span>${progressNum}%</span>
+        </div>
+      </td>
+      <td><span class="tag ${riskClass}">${escapeHtml(riskLabel)}</span></td>
+      <td><span class="doc-field-placeholder${pmLoaded}">${escapeHtml(pm)}</span></td>
+      <td><span class="doc-field-placeholder${artistLoaded}">${escapeHtml(artist)}</span></td>
+      <td><span class="doc-field-placeholder${bizLoaded}">${escapeHtml(bizContact)}</span></td>
+      <td>${escapeHtml(deadlineStr)}</td>
+      <td class="note-cell"><span class="doc-field-placeholder${noteLoaded}">${escapeHtml(note || '-')}</span></td>
+      <td style="white-space:nowrap">
+        ${docLink ? `<a class="doc-btn" href="${escapeHtml(docLink)}" target="_blank" rel="noopener">&#x1F517; 文档</a>` : ''}
+        <button class="doc-btn delete-project-btn" style="background:var(--accent-red);margin-left:4px" onclick="deleteProject('${recordId}', '${escapeHtml(name).replace(/'/g, "\\'")}', event)">&#x1F5D1; 删除</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function renderTasks(records) {
+  const board = document.getElementById('taskBoard');
+  const columns = { '未开始': [], '进行中': [], '已完成': [], '已停滞': [] };
+  records.forEach(r => {
+    const status = getFieldVal(r, '状态') || '未开始';
+    if (columns[status]) columns[status].push(r);
+  });
+
+  board.innerHTML = Object.entries(columns).map(([status, items]) => {
+    const statusColor = status === '已完成' ? 'green' : status === '进行中' ? 'blue' : status === '已停滞' ? 'red' : 'gray';
+    const itemsHtml = items.length === 0
+      ? '<div style="text-align:center;padding:20px;color:var(--text-muted);font-size:12px">暂无任务</div>'
+      : items.map(r => {
+          const name = getFieldVal(r, '任务');
+          const priority = getFieldVal(r, '优先级');
+          const executor = getUserName(r.fields['任务执行人']);
+          const deadline = getFieldVal(r, '截止时间');
+          let pClass = 'p3';
+          if (priority === 'P0') pClass = 'p0';
+          else if (priority === 'P1') pClass = 'p1';
+          else if (priority === 'P2') pClass = 'p2';
+          return `
+            <div class="task-item">
+              <div class="task-item-name">${escapeHtml(name)}</div>
+              <div class="task-item-meta">
+                ${priority ? `<span class="tag ${pClass}">${escapeHtml(priority)}</span>` : ''}
+                ${executor && executor !== '-' ? `<span>&#x1F464; ${escapeHtml(executor)}</span>` : ''}
+                ${deadline ? `<span>&#x1F4C5; ${escapeHtml(typeof deadline === 'number' ? formatDate(deadline) : String(deadline))}</span>` : ''}
+              </div>
+            </div>`;
+        }).join('');
+
+    return `
+      <div class="task-column">
+        <div class="task-column-header">
+          <span class="status ${statusColor}">${escapeHtml(status)}</span>
+          <span class="count">${items.length}</span>
+        </div>
+        ${itemsHtml}
+      </div>`;
+  }).join('');
+}
+
+function renderRisks(projectRecords, supplierRecords) {
+  const list = document.getElementById('riskList');
+  const risks = [];
+
+  projectRecords.forEach(r => {
+    const risk = getFieldVal(r, '风险评估');
+    const name = getFieldVal(r, '需求文档链接');
+    const note = getFieldVal(r, '进度情况说明');
+    if (risk && (risk.includes('1级') || risk.includes('2级') || risk.includes('3级'))) {
+      let level = risk.includes('1级') ? 'level-1' : risk.includes('2级') ? 'level-2' : 'level-3';
+      risks.push({ title: name || '未命名项目', level, desc: `${risk} | ${note || '无详细说明'}` });
+    }
+  });
+
+  supplierRecords.forEach(r => {
+    const problem = getFieldVal(r, '存在问题');
+    const name = getFieldVal(r, '供应商名称');
+    if (problem && problem.trim() && problem !== '***') {
+      risks.push({ title: `供应商: ${name}`, level: 'level-2', desc: problem });
+    }
+  });
+
+  document.getElementById('riskCount').textContent = risks.length;
+  document.getElementById('sidebarRiskCount').textContent = risks.length;
+
+  if (risks.length === 0) {
+    list.innerHTML = '<div class="empty-state"><div class="icon">&#x2705;</div><p>当前无风险预警</p></div>';
+    return;
+  }
+
+  risks.sort((a, b) => a.level.localeCompare(b.level));
+  list.innerHTML = risks.map(r => `
+    <div class="risk-item ${r.level}">
+      <div class="risk-item-header">
+        <span class="risk-item-title">${escapeHtml(r.title)}</span>
+        <span class="tag ${r.level === 'level-1' ? 'risk-1' : r.level === 'level-2' ? 'risk-2' : 'risk-3'}">${r.level === 'level-1' ? '1级警戒' : r.level === 'level-2' ? '2级警戒' : '3级警戒'}</span>
+      </div>
+      <div class="risk-item-desc">${escapeHtml(r.desc)}</div>
+    </div>
+  `).join('');
+}
+
+function renderFinance(reimburseRecords, settlementRecords) {
+  const panel = document.getElementById('financePanel');
+
+  const reimburseStats = { total: reimburseRecords.length, pending: 0, approved: 0, totalAmount: 0 };
+  reimburseRecords.forEach(r => {
+    const status = getFieldVal(r, '审批状态');
+    const amount = getFieldVal(r, '金额');
+    if (status.includes('待')) reimburseStats.pending++;
+    else if (status.includes('通过')) reimburseStats.approved++;
+    reimburseStats.totalAmount += typeof amount === 'number' ? amount : 0;
+  });
+
+  const settlementStats = { total: settlementRecords.length, pending: 0, totalAmount: 0 };
+  settlementRecords.forEach(r => {
+    const status = getFieldVal(r, '审批状态');
+    const amount = getFieldVal(r, '金额');
+    if (status.includes('待')) settlementStats.pending++;
+    else if (status.includes('通过')) settlementStats.approved++;
+    settlementStats.totalAmount += typeof amount === 'number' ? amount : 0;
+  });
+
+  panel.innerHTML = `
+    <div class="stats-row" style="margin-bottom:16px">
+      <div class="stat-card" onclick="window.open('${FEISHU_BASE}/UfYibsOT5aGcoasdATPcS99xnvh','_blank')">
+        <div class="stat-label">报销单总数</div><div class="stat-value blue">${reimburseStats.total}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">待审批</div><div class="stat-value yellow">${reimburseStats.pending}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">报销总额</div><div class="stat-value green">&yen;${reimburseStats.totalAmount.toLocaleString()}</div>
+      </div>
+    </div>
+    <div class="stats-row" style="margin-bottom:16px">
+      <div class="stat-card" onclick="window.open('${FEISHU_BASE}/UfYibsOT5aGcoasdATPcS99xnvh?table=tblPdCSPGDW0KhT1','_blank')">
+        <div class="stat-label">结算单总数</div><div class="stat-value blue">${settlementStats.total}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">待审批</div><div class="stat-value yellow">${settlementStats.pending}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">结算总额</div><div class="stat-value green">&yen;${settlementStats.totalAmount.toLocaleString()}</div>
+      </div>
+    </div>
+    ${reimburseRecords.length > 0 ? `
+    <table class="data-table">
+      <thead><tr><th>单号</th><th>报销人</th><th>金额</th><th>状态</th></tr></thead>
+      <tbody>
+        ${reimburseRecords.slice(0, 10).map(r => {
+          const no = getFieldVal(r, '报销单号');
+          const person = getFieldVal(r, '报销人');
+          const amount = getFieldVal(r, '金额');
+          const status = getFieldVal(r, '审批状态');
+          const statusClass = status.includes('通过') ? 'green' : status.includes('拒绝') ? 'red' : 'yellow';
+          return `<tr><td>${escapeHtml(String(no))}</td><td>${escapeHtml(String(person))}</td><td>&yen;${typeof amount === 'number' ? amount.toLocaleString() : escapeHtml(String(amount))}</td><td><span class="status ${statusClass}">${escapeHtml(String(status))}</span></td></tr>`;
+        }).join('')}
+      </tbody>
+    </table>` : '<div class="empty-state"><p>暂无报销记录</p></div>'}
+  `;
+}
+
+function renderSuppliers(records) {
+  const panel = document.getElementById('supplierPanel');
+  if (records.length === 0) {
+    panel.innerHTML = '<div class="empty-state"><p>暂无供应商数据</p></div>';
+    return;
+  }
+  panel.innerHTML = `
+    <table class="data-table">
+      <thead><tr><th>供应商</th><th>风格</th><th>合作频次</th><th>结算频率</th><th>问题</th></tr></thead>
+      <tbody>
+        ${records.map(r => {
+          const name = getFieldVal(r, '供应商名称');
+          const style = getFieldVal(r, '风格');
+          const freq = getFieldVal(r, '合作频次');
+          const billing = getFieldVal(r, '结算频率');
+          const problem = getFieldVal(r, '存在问题');
+          const hasProblem = problem && problem.trim() && problem !== '***';
+          const styleTags = style ? style.split('、').map(s => {
+            const t = s.trim();
+            const colors = {'CG动画':'rgba(79,143,247,0.15);color:#4f8ff7','漫剧':'rgba(168,85,247,0.15);color:#a855f7','买量':'rgba(251,146,60,0.15);color:#fb923c','CG':'rgba(52,211,153,0.15);color:#34d399','动画':'rgba(236,72,153,0.15);color:#ec4899'};
+            const c = colors[t] || 'rgba(148,163,184,0.15);color:#94a3b8';
+            return `<span class="tag" style="background:${c}">${escapeHtml(t)}</span>`;
+          }).join(' ') : '-';
+          return `<tr><td>${escapeHtml(name)}</td><td>${styleTags}</td><td>${escapeHtml(freq)}</td><td>${escapeHtml(billing)}</td><td>${hasProblem ? `<span class="status red">${escapeHtml(problem)}</span>` : '<span class="status green">正常</span>'}</td></tr>`;
+        }).join('')}
+      </tbody>
+    </table>
+  `;
+}
+
+function renderTeam(memberRecords) {
+  const panel = document.getElementById('teamPanel');
+  if (memberRecords.length === 0) {
+    panel.innerHTML = '<div class="empty-state"><p>暂无团队成员数据</p></div>';
+    return;
+  }
+  panel.innerHTML = `
+    <table class="data-table">
+      <thead><tr><th>成员</th><th>负责项目</th></tr></thead>
+      <tbody>
+        ${memberRecords.map(r => {
+          const memberField = r.fields['账号'];
+          const name = Array.isArray(memberField) ? memberField.map(u => u.name || '').filter(Boolean).join(', ') : '-';
+          const project = getFieldVal(r, '项目');
+          return `<tr><td>${escapeHtml(name)}</td><td>${escapeHtml(project || '-')}</td></tr>`;
+        }).join('')}
+      </tbody>
+    </table>
+  `;
+}
+
+function updateStats(projectRecords, taskRecords, riskCount, reimburseRecords, supplierRecords) {
+  const activeProjects = projectRecords.filter(r => {
+    const name = getFieldVal(r, '需求文档链接');
+    return name && name.trim().length > 0;
+  }).length;
+
+  const activeTasks = taskRecords.filter(r => getFieldVal(r, '状态') === '进行中').length;
+  const pendingReimb = reimburseRecords.filter(r => {
+    const s = getFieldVal(r, '审批状态');
+    return s.includes('待');
+  }).length;
+
+  document.getElementById('statProjects').textContent = activeProjects;
+  document.getElementById('statTasksActive').textContent = activeTasks;
+  document.getElementById('statRisks').textContent = riskCount;
+  document.getElementById('statPending').textContent = pendingReimb;
+  document.getElementById('statSuppliers').textContent = supplierRecords.length;
+}
+
+// ==================== GOALS ====================
+async function loadRevenue() {
+  try {
+    const res = await fetch('/api-aigc-revenue');
+    const data = await res.json();
+    if (data.error) throw new Error(data.error);
+    const actual = data.total || 0;
+    // Read target from goals.json
+    let targetVal = 5000000;
+    try {
+      const gr = await fetch('/api-load-goals');
+      const gj = await gr.json();
+      if (gj.revenueTarget) targetVal = parseFloat(gj.revenueTarget) || 5000000;
+    } catch(e) {}
+    const pct = targetVal > 0 ? Math.min((actual / targetVal) * 100, 100) : 0;
+    const fmt = v => v >= 10000 ? (v / 10000).toFixed(1).replace(/\.0$/,'') + '万' : v.toLocaleString();
+    document.getElementById('revenueActual').textContent = '¥' + fmt(actual);
+    document.getElementById('revenueTarget').textContent = '¥' + targetVal.toLocaleString();
+    document.getElementById('revenuePct').textContent = pct.toFixed(1) + '%';
+    document.getElementById('revenueBarFill').style.width = pct + '%';
+  } catch (e) {
+    document.getElementById('revenueActual').textContent = '获取失败';
+    console.error('Revenue load error:', e);
+  }
+}
+async function loadGoals() {
+  try {
+    await loadRevenue();
+  } catch (e) {}
+}
+async function saveGoals() {
+  const goals = {};
+  await fetch('/api-save-goals', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + authToken },
+    body: JSON.stringify(goals)
+  });
+  showToast('目标已保存');
+}
+function showToast(msg) {
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.style.display = 'block';
+  setTimeout(() => { toast.style.display = 'none'; }, 2000);
+}
+
+// ==================== MAIN ====================
+let isAutoRefreshing = false;
+async function refreshAll(silent) {
+  if (isAutoRefreshing) return;
+  isAutoRefreshing = true;
+
+  const btn = document.querySelector('.refresh-btn');
+  if (!silent) {
+    btn.classList.add('loading');
+    document.getElementById('loading').style.display = 'flex';
+  }
+
+  try {
+    const [panpuRecords, cgRecords, reimburseRecords, settlementRecords, taskRecords, memberRecords] = await Promise.all([
+      listRecords(APP_TOKENS.panpu, TABLE_IDS.panpuMain),
+      listRecords(APP_TOKENS.cg, TABLE_IDS.cgQuality),
+      listRecords(APP_TOKENS.finance, TABLE_IDS.reimbursement),
+      listRecords(APP_TOKENS.finance, TABLE_IDS.settlement),
+      listRecords(APP_TOKENS.task, TABLE_IDS.taskList),
+      listRecords(APP_TOKENS.task, TABLE_IDS.members)
+    ]);
+
+    renderProjectSummary(panpuRecords);
+    renderTasks(taskRecords);
+    renderRisks(panpuRecords, cgRecords);
+    renderFinance(reimburseRecords, settlementRecords);
+    renderSuppliers(cgRecords);
+    renderTeam(memberRecords);
+    loadProjectSummary(panpuRecords);
+
+    const riskCount = panpuRecords.filter(r => {
+      const risk = getFieldVal(r, '风险评估');
+      return risk && (risk.includes('1级') || risk.includes('2级') || risk.includes('3级'));
+    }).length + cgRecords.filter(r => {
+      const p = getFieldVal(r, '存在问题');
+      return p && p.trim() && p !== '***';
+    }).length;
+
+    updateStats(panpuRecords, taskRecords, riskCount, reimburseRecords, cgRecords);
+
+    const now = new Date();
+    const timeStr = `${now.getHours()}:${String(now.getMinutes()).padStart(2,'0')}`;
+    document.getElementById('lastUpdate').textContent = `最后更新: ${timeStr}`;
+    document.getElementById('sidebarLastUpdate').textContent = timeStr;
+
+  } catch (e) {
+    console.error('Failed to load data:', e);
+    showToast('数据加载失败: ' + e.message);
+  } finally {
+    if (!silent) {
+      document.getElementById('loading').style.display = 'none';
+      btn.classList.remove('loading');
+    }
+    isAutoRefreshing = false;
+  }
+}
+
+// Init: auth first, then load data
+initAuth().then(() => {
+  if (currentUser) {
+    loadGoals();
+    refreshAll();
+    setInterval(() => refreshAll(true), 60000);
+    loadSidebarNames();
+  }
+});
+
+async function loadSidebarNames() {
+  const nav = document.getElementById('sidebarNav');
+  if (!nav) return;
+  const links = [
+    { href: 'https://i7qoo1pvz2.feishu.cn/base/PjvabDc6HaYtMVsblsMc88ikn7e', icon: '&#x1F4CB;', appToken: 'PjvabDc6HaYtMVsblsMc88ikn7e', defaultName: 'AIGC日报' },
+    { href: 'https://i7qoo1pvz2.feishu.cn/base/N5Fyb7cCYaINqis943oc224knFc', icon: '&#x1F3A8;', appToken: 'N5Fyb7cCYaINqis943oc224knFc', defaultName: 'CG品质管理' },
+    { href: 'https://i7qoo1pvz2.feishu.cn/base/UfYibsOT5aGcoasdATPcS99xnvh', icon: '&#x1F4B3;', appToken: 'UfYibsOT5aGcoasdATPcS99xnvh', defaultName: '报销单表' },
+    { href: 'https://i7qoo1pvz2.feishu.cn/base/UfYibsOT5aGcoasdATPcS99xnvh?table=tblPdCSPGDW0KhT1', icon: '&#x1F4B0;', appToken: 'UfYibsOT5aGcoasdATPcS99xnvh', defaultName: '外发结算表' },
+    { href: 'https://i7qoo1pvz2.feishu.cn/base/RGtxbKNK5amc74slDH6cN3Yfnib', icon: '&#x1F465;', appToken: 'RGtxbKNK5amc74slDH6cN3Yfnib', defaultName: '任务管理' },
+    { href: 'https://i7qoo1pvz2.feishu.cn/wiki/SwYywGwsIiGW2kk0RfrcGD6Dnwf', icon: '&#x1F4D6;', appToken: '', wiki: true, defaultName: 'AIGC收发包记录' },
+  ];
+  const html = await Promise.all(links.map(async item => {
+    let name = item.defaultName;
+    if (item.appToken) {
+      try {
+        const r = await fetch('/api-bitable-name?appToken=' + encodeURIComponent(item.appToken));
+        const j = await r.json();
+        if (j.name && j.name !== item.appToken) name = j.name;
+      } catch (e) {}
+    }
+    return `<a href="${item.href}" target="_blank" rel="noopener"><span class="nav-icon">${item.icon}</span><span class="nav-label">${name}</span></a>`;
+  }));
+  nav.innerHTML = html.join('');
+}
+
+// ==================== BIZ DOC SUBMENU ====================
+async function renderBizDocNav() {
+  const container = document.getElementById('bizDocNav');
+  if (!container) return;
+
+  // Company -> docs mapping (href-only, title fetched from API)
+  const companies = [
+    {
+      name: '网易', icon: '&#x1F3AE;',
+      docs: [] // TODO: add docs under 网易
+    },
+    {
+      name: '腾讯', icon: '&#x2601;',
+      docs: [] // TODO: add docs under 腾讯
+    },
+    {
+      name: '字节', icon: '&#x1F408;',
+      docs: [
+        { href: 'https://i7qoo1pvz2.feishu.cn/docx/Iglfdf74yoItAaxdffWcU9oBnue' }
+      ]
+    },
+    {
+      name: '途游', icon: '&#x1F680;',
+      docs: [] // TODO: add docs under 途游
+    },
+    {
+      name: '盛世酷游', icon: '&#x1F451;',
+      docs: [] // TODO: add docs under 盛世酷游
+    },
+  ];
+
+  // First render with placeholders so the layout is ready immediately
+  function buildHTML(docList) {
+    let html = '';
+    companies.forEach((co, idx) => {
+      const gid = 'bizGroup' + idx;
+      const hasDocs = co.docs.length > 0;
+      const count = hasDocs ? `<span class="sidebar-badge">${co.docs.length}</span>` : '';
+      html += `<div class="sidebar-group-toggle" onclick="document.getElementById('${gid}').classList.toggle('open'); this.classList.toggle('open');">
+        <span class="nav-icon">${co.icon}</span>
+        <span class="nav-label">${co.name}</span>
+        ${count}
+        <span class="toggle-arrow">&#x25B6;</span>
+      </div>
+      <div class="sidebar-submenu${hasDocs ? ' open' : ''}" id="${gid}">`;
+      if (hasDocs) {
+        co.docs.forEach((doc, di) => {
+          const label = docList[idx] && docList[idx][di] ? docList[idx][di] : '加载中...';
+          html += `<a href="${doc.href}" target="_blank" rel="noopener"><span class="sub-icon">&#x25CF;</span><span class="nav-label">${label}</span></a>`;
+        });
+      } else {
+        html += `<span style="padding:6px 12px;font-size:11px;color:var(--text-muted);">暂无文档</span>`;
+      }
+      html += '</div>';
+    });
+    return html;
+  }
+
+  // Render with placeholders first
+  const placeholderTitles = companies.map(co => co.docs.map(() => '加载中...'));
+  container.innerHTML = buildHTML(placeholderTitles);
+
+  // Fetch titles for all docs with href
+  const titleMap = {}; // idx -> { di: title }
+  const promises = [];
+  companies.forEach((co, idx) => {
+    co.docs.forEach((doc, di) => {
+      if (doc.href) {
+        promises.push(
+          fetch('/api-doc-info?url=' + encodeURIComponent(doc.href))
+            .then(r => r.json())
+            .then(info => {
+              if (!titleMap[idx]) titleMap[idx] = {};
+              const title = info._docTitle || '';
+              titleMap[idx][di] = title || '未命名文档';
+            })
+            .catch(() => {
+              if (!titleMap[idx]) titleMap[idx] = {};
+              titleMap[idx][di] = '未命名文档';
+            })
+        );
+      }
+    });
+  });
+
+  if (promises.length > 0) {
+    await Promise.all(promises);
+    container.innerHTML = buildHTML(companies.map((co, idx) =>
+      co.docs.map((doc, di) => (titleMap[idx] && titleMap[idx][di]) || '未命名文档')
+    ));
+  }
+}
+renderBizDocNav();
+
+async function loadProjectSummary(records) {
+  const section = document.getElementById('projectSummarySection');
+  const content = document.getElementById('projectSummaryContent');
+  if (!section || !content) return;
+
+  // Build project list with doc URLs
+  const projects = [];
+  records.forEach(r => {
+    const linkField = r.fields['需求文档链接'];
+    let name = '', docUrl = '';
+    if (linkField) {
+      if (typeof linkField === 'object' && linkField.link) {
+        docUrl = linkField.link;
+        const cachedInfo = docInfoCache[docUrl];
+        if (cachedInfo && cachedInfo.docTitle) {
+          name = cachedInfo.docTitle;
+        } else if (linkField.text && !linkField.text.trim().startsWith('http')) {
+          name = linkField.text.trim();
+        } else {
+          name = ''; // will fetch title from API
+        }
+      } else if (typeof linkField === 'string') {
+        docUrl = linkField;
+      }
+    }
+    if (docUrl) projects.push({ name: name, docUrl: docUrl });
+  });
+
+  if (projects.length === 0) {
+    section.style.display = 'none';
+    return;
+  }
+
+  section.style.display = 'block';
+  content.textContent = '正在读取项目文档...';
+
+  // Fetch titles for projects that don't have one yet
+  const titlePromises = projects.map((p, i) => {
+    if (p.name && !p.name.startsWith('http')) return Promise.resolve();
+    return fetch('/api-doc-info?url=' + encodeURIComponent(p.docUrl))
+      .then(r => r.json())
+      .then(info => {
+        const t = info._docTitle || '';
+        if (t && !t.startsWith('http')) projects[i].name = t;
+        else if (!projects[i].name) projects[i].name = '未命名项目';
+      })
+      .catch(() => {
+        if (!projects[i].name) projects[i].name = '未命名项目';
+      });
+  });
+
+  try {
+    await Promise.all(titlePromises);
+
+    const res = await fetch('/api-project-summary', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ projects })
+    });
+    const j = await res.json();
+    if (j.summary) {
+      content.textContent = j.summary;
+    } else {
+      content.textContent = '暂无进度总结';
+    }
+  } catch (e) {
+    content.textContent = '加载失败: ' + e.message;
+  }
+}
+
+// ==================== DELETE PROJECT ====================
+async function deleteProject(recordId, projectName, evt) {
+  if (!canAdmin()) {
+    showToast('❌ 无权限：删除操作需要管理员身份');
+    return;
+  }
+  if (!confirm('确定删除项目「' + projectName + '」？\n此操作不可恢复！')) return;
+
+  const btn = (evt && evt.target) ? evt.target.closest('button') : null;
+  if (btn) {
+    btn.textContent = '删除中...';
+    btn.disabled = true;
+  }
+
+  try {
+    const res = await fetch('/api-delete-project', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + authToken },
+      body: JSON.stringify({ recordId: recordId })
+    });
+    const result = await res.json();
+
+    if (result.code === 0) {
+      showToast('项目「' + projectName + '」已删除');
+      // Remove row from DOM immediately
+      const row = document.querySelector(`tr[data-record-id="${recordId}"]`);
+      if (row) row.remove();
+      // Refresh data in background
+      refreshAll(true);
+    } else {
+      showToast('删除失败: ' + (result.msg || result.error || '未知错误'));
+      if (btn) { btn.textContent = '\u1F5D1; 删除'; btn.disabled = false; }
+    }
+  } catch (e) {
+    showToast('删除失败: ' + e.message);
+    if (btn) { btn.textContent = '\u1F5D1; 删除'; btn.disabled = false; }
+  }
+}
+
+// ==================== UPDATE PROJECT STATUS ====================
+async function updateProjectStatus(selectEl) {
+  const recordId = selectEl.getAttribute('data-record-id');
+  const newStatus = selectEl.value;
+
+  selectEl.disabled = true;
+  const originalText = selectEl.options[selectEl.selectedIndex].text;
+
+  try {
+    const res = await fetch('/api-update-project-status', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + authToken },
+      body: JSON.stringify({ recordId: recordId, status: newStatus })
+    });
+    const result = await res.json();
+
+    if (result.code === 0) {
+      showToast('状态已更新为: ' + newStatus);
+    } else {
+      showToast('状态更新失败: ' + (result.msg || result.error || '未知错误'));
+    }
+  } catch (e) {
+    showToast('状态更新失败: ' + e.message);
+  } finally {
+    selectEl.disabled = false;
+  }
+}
+function hideAllAddForms() {
+  document.getElementById('addProjectForm').style.display = 'none';
+  document.getElementById('addProjectMenu').style.display = 'none';
+  document.getElementById('templateAddForm').style.display = 'none';
+}
+
+function showAddProjectMenu() {
+  hideAllAddForms();
+  document.getElementById('addProjectMenu').style.display = 'block';
+}
+
+function hideAddProjectMenu() {
+  document.getElementById('addProjectMenu').style.display = 'none';
+}
+
+function showTemplateAddForm() {
+  hideAllAddForms();
+  document.getElementById('templateAddForm').style.display = 'block';
+  document.getElementById('templateProjectName').focus();
+}
+
+function toggleAddProjectForm() {
+  hideAllAddForms();
+  const form = document.getElementById('addProjectForm');
+  form.style.display = form.style.display === 'none' ? 'block' : 'none';
+  if (form.style.display === 'block') {
+    document.getElementById('newProjectUrl').focus();
+  }
+}
+
+async function submitTemplateProject() {
+  const name = document.getElementById('templateProjectName').value.trim();
+  if (!name) {
+    showToast('请输入项目名称');
+    return;
+  }
+
+  const btn = document.getElementById('submitTemplateBtn');
+  const originalText = btn.textContent;
+  btn.textContent = '创建中...';
+  btn.style.opacity = '0.6';
+  btn.style.pointerEvents = 'none';
+
+  try {
+    const res = await fetch('/api-add-project-template', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + authToken },
+      body: JSON.stringify({ projectName: name })
+    });
+    if (!res.ok) {
+      const errText = await res.text();
+      throw new Error('HTTP ' + res.status + ': ' + errText);
+    }
+    const result = await res.json();
+
+    if (result.code === 0) {
+      showToast('项目创建成功！文档已自动生成');
+      document.getElementById('templateProjectName').value = '';
+      hideAllAddForms();
+      // Clear docInfoCache so new doc title gets fetched fresh
+      if (result.docUrl) delete docInfoCache[result.docUrl];
+      await refreshAll(true);
+      if (document.getElementById('projectModal').classList.contains('active')) {
+        renderProjectDetailTable(allProjectRecords);
+        fetchDocInfoForProjects(allProjectRecords);
+      }
+    } else {
+      showToast('创建失败: ' + (result.error || result.msg || '未知错误'));
+    }
+  } catch (e) {
+    showToast('创建失败: ' + e.message);
+    console.error('[Template] Error:', e);
+  } finally {
+    btn.textContent = originalText;
+    btn.style.opacity = '';
+    btn.style.pointerEvents = '';
+  }
+}
+
+async function submitNewProject(evt) {
+  const url = document.getElementById('newProjectUrl').value.trim();
+  const name = document.getElementById('newProjectName').value.trim();
+
+  if (!url && !name) {
+    showToast('请至少输入文档链接或项目名称');
+    return;
+  }
+
+  const btn = evt && evt.target ? evt.target : null;
+  if (btn) {
+    btn.textContent = '添加中...';
+    btn.style.opacity = '0.6';
+    btn.style.pointerEvents = 'none';
+  }
+
+  try {
+    const res = await fetch('/api-add-project', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + authToken },
+      body: JSON.stringify({ docUrl: url, docName: name })
+    });
+    const result = await res.json();
+
+    if (result.code === 0) {
+      const pf = result.parsedFields || {};
+      const filledFields = [];
+      if (pf.pm) filledFields.push('PM:' + pf.pm);
+      if (pf.artists) filledFields.push('制作:' + pf.artists);
+      if (pf.reqType) filledFields.push('类型:' + pf.reqType);
+
+      showToast('项目添加成功' + (filledFields.length ? ' | 已自动填充: ' + filledFields.join(', ') : ''));
+      document.getElementById('newProjectUrl').value = '';
+      document.getElementById('newProjectName').value = '';
+      document.getElementById('addProjectForm').style.display = 'none';
+      // Refresh data to show the new project
+      await refreshAll(true);
+      if (document.getElementById('projectModal').classList.contains('active')) {
+        renderProjectDetailTable(allProjectRecords);
+      }
+    } else {
+      showToast('添加失败: ' + (result.msg || '未知错误'));
+    }
+  } catch (e) {
+    showToast('添加失败: ' + e.message);
+  } finally {
+    if (btn) {
+      btn.textContent = '\u2705 确认添加';
+      btn.style.opacity = '';
+      btn.style.pointerEvents = '';
+    }
+  }
+}
+</script>
+</body>
+</html>
